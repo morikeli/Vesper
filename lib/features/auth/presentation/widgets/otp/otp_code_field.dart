@@ -5,11 +5,8 @@ import '../../../../../shared/theme/app_radius.dart';
 import '../../../../../shared/theme/app_spacing.dart';
 
 class OtpCodeField extends StatefulWidget {
-  const OtpCodeField({
-    required this.onChanged,
-    super.key,
-    this.length = 6,
-  }) : assert(length > 0, "OTP length must be greater than 0.");
+  const OtpCodeField({required this.onChanged, super.key, this.length = 6})
+    : assert(length > 0, "OTP length must be greater than 0.");
 
   final int length;
   final ValueChanged<String> onChanged;
