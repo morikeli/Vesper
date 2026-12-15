@@ -37,8 +37,8 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
       controller.dispose();
     }
 
-    for (final node in _focusNodes) {
-      node.dispose();
+    for (final focusNode in _focusNodes) {
+      focusNode.dispose();
     }
 
     super.dispose();
