@@ -76,6 +76,7 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
               : TextInputAction.next,
           style: textTheme.titleLarge,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          autofillHints: index == 0 ? const [AutofillHints.oneTimeCode] : null,
           decoration: InputDecoration(
             counterText: '',
             hintText: '·',
