@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/routes/app_routes.dart';
+import 'features/auth/presentation/views/login_screen.dart';
+import 'features/auth/presentation/views/signup_screen.dart';
+import 'features/auth/presentation/views/verify_otp_screen.dart';
 import 'shared/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 
@@ -22,8 +26,79 @@ class VesperApp extends StatelessWidget {
       darkTheme: AppTheme.darkTheme,
 
       themeMode: ThemeMode.system,
+        initialRoute: AppRoutes.login,
+        routes: {
+          AppRoutes.login: (context) => LoginScreen(
+            onUseOtp: () {},
+            onCreateAccount: () {
+              Navigator.pushNamed(context, AppRoutes.signup);
+            },
+            onAuthenticated: () {
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                AppRoutes.home,
+                (route) => false,
+              );
+            },
+          ),
+          AppRoutes.signup: (context) => SignupScreen(
+            onSignIn: () {
+              Navigator.pop(context);
+            },
+            onVerificationRequired: (email) {
+              Navigator.pushReplacementNamed(
+                context,
+                AppRoutes.verifyOtp,
+                arguments: email,
+              );
+            },
+          ),
+        },
 
-      home: const Scaffold(body: Center(child: Text('Welcome to Vesper'))),
+        onGenerateRoute: (settings) {
+          if (settings.name == AppRoutes.verifyOtp) {
+            final email = settings.arguments as String;
+
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (context) => VerifyOtpScreen(
+                emailAddress: email,
+
+                onResend: () {
+                  // TODO: Dispatch resend verification code event.
+                },
+
+                onChangeAddress: () {
+                  Navigator.pop(context);
+                },
+
+                onBack: () {
+                  Navigator.pop(context);
+                },
+
+                onVerified: () {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    AppRoutes.login,
+                    (route) => false,
+                  );
+                },
+              ),
+            );
+          }
+
+          if (settings.name == AppRoutes.home) {
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (context) => const Scaffold(
+                body: Center(child: Text('Welcome to Vesper')),
+              ),
+            );
+          }
+
+          return null;
+        },
+      ),
     );
   }
 }
