@@ -178,8 +178,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is AuthAuthenticated) {
-          AppToast.success(context, message: "Welcome back!");
+        if (state is IsAuthenticated) {
+          AppToast.success(context, message: state.response.message);
           widget.onAuthenticated();
         }
 
