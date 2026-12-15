@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../../shared/theme/app_radius.dart';
+import '../../../../../shared/theme/app_spacing.dart';
+
+class OtpCodeField extends StatefulWidget {
+  const OtpCodeField({required this.onChanged, super.key, this.length = 6});
+
+  final int length;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<OtpCodeField> createState() => _OtpCodeFieldState();
+}
+
+class _OtpCodeFieldState extends State<OtpCodeField> {
+  late final List<TextEditingController> _controllers;
+  late final List<FocusNode> _focusNodes;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controllers = List.generate(widget.length, (_) => TextEditingController());
+
+    _focusNodes = List.generate(widget.length, (_) => FocusNode());
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
+
+    super.dispose();
+  }
+
+  void _handleChange(int index, String value) {
+    if (value.length > 1) {
+      final digits = value.replaceAll(RegExp(r'\D'), '');
+
+      for (var i = 0; i < widget.length && i < digits.length; i++) {
+        _controllers[i].text = digits[i];
+      }
+
+      final focusIndex = digits.length.clamp(1, widget.length).toInt() - 1;
+
+      _focusNodes[focusIndex].requestFocus();
+    } else if (value.isNotEmpty && index < widget.length - 1) {
+      _focusNodes[index + 1].requestFocus();
+    }
+
+    widget.onChanged(_controllers.map((item) => item.text).join());
+  }
+
+  Widget _buildDigitField(int index, ColorScheme colors, TextTheme textTheme) {
+    return Expanded(
+      child: SizedBox(
+        height: 48,
+        child: TextField(
+          controller: _controllers[index],
+          focusNode: _focusNodes[index],
+          keyboardType: TextInputType.number,
+          textAlign: TextAlign.center,
+          maxLength: 1,
+          style: textTheme.titleLarge,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(
+            counterText: '',
+            hintText: '·',
+            filled: true,
+            fillColor: colors.surfaceContainer,
+            contentPadding: EdgeInsets.zero,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderSide: BorderSide(color: colors.outlineVariant),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderSide: BorderSide(color: colors.outlineVariant),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderSide: BorderSide(color: colors.primary, width: 2),
+            ),
+          ),
+          onChanged: (value) {
+            _handleChange(index, value);
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        for (var i = 0; i < widget.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSpacing.sm),
+          _buildDigitField(i, colors, textTheme),
+        ],
+      ],
+    );
+  }
+}
