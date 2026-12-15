@@ -79,31 +79,31 @@ flutter:
   fonts:
     - family: Playfair Display
       fonts:
-        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-Regular.ttf
+        - asset: assets/fonts/PlayfairDisplay/static/PlayfairDisplay-Regular.ttf
           weight: 400
-        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-Medium.ttf
+        - asset: assets/fonts/PlayfairDisplay/static/PlayfairDisplay-Medium.ttf
           weight: 500
-        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-SemiBold.ttf
+        - asset: assets/fonts/PlayfairDisplay/static/PlayfairDisplay-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-Bold.ttf
+        - asset: assets/fonts/PlayfairDisplay/static/PlayfairDisplay-Bold.ttf
           weight: 700
 
     - family: Raleway
       fonts:
-        - asset: assets/fonts/Raleway/Raleway-Regular.ttf
+        - asset: assets/fonts/Raleway/static/Raleway-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Raleway/Raleway-Medium.ttf
+        - asset: assets/fonts/Raleway/static/Raleway-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Raleway/Raleway-SemiBold.ttf
+        - asset: assets/fonts/Raleway/static/Raleway-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Raleway/Raleway-Bold.ttf
+        - asset: assets/fonts/Raleway/static/Raleway-Bold.ttf
           weight: 700
 
     - family: Source Code Pro
       fonts:
-        - asset: assets/fonts/SourceCodePro/SourceCodePro-Regular.ttf
+        - asset: assets/fonts/SourceCodePro/static/SourceCodePro-Regular.ttf
           weight: 400
-        - asset: assets/fonts/SourceCodePro/SourceCodePro-SemiBold.ttf
+        - asset: assets/fonts/SourceCodePro/static/SourceCodePro-SemiBold.ttf
           weight: 600
   #
   # For details regarding fonts from package dependencies,
