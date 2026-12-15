@@ -30,12 +30,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         password: event.password,
       );
 
-      if (!response.authenticated) {
+      if (!response.isAuthenticated) {
         emit(const LoginFailure('Authentication was not completed!'));
         return;
       }
 
-      emit(AuthAuthenticated(response: response));
+      emit(IsAuthenticated(response: response));
     } catch (error) {
       emit(LoginFailure(_errorMessage(error)));
     }
@@ -98,7 +98,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return;
       }
 
-      emit(AuthAuthenticated(response: response));
+      emit(IsAuthenticated(response: response));
     } catch (error) {
       emit(RefreshAccessTokenFailure(_errorMessage(error)));
     }

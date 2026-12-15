@@ -30,8 +30,8 @@ final class AuthEmailVerified extends AuthState {
   const AuthEmailVerified();
 }
 
-final class AuthAuthenticated extends AuthState {
-  const AuthAuthenticated({required this.response});
+final class IsAuthenticated extends AuthState {
+  const IsAuthenticated({required this.response});
 
   final AuthResponse response;
 
