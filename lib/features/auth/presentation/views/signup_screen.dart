@@ -136,7 +136,7 @@ class _SignupScreenState extends State<SignupScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthSignupSuccess) {
-          AppToast.error(context, message: "Account created successfully!");
+          AppToast.success(context, message: "Account created successfully!");
           widget.onVerificationRequired(state.username);
         }
 
