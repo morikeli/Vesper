@@ -45,8 +45,9 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
   }
 
   void _handleChange(int index, String value) {
+    // Handle pasting multiple digits.
     if (value.length > 1) {
-      final digits = value.replaceAll(RegExp(r'\D'), '');
+      final digits = value.replaceAll(RegExp(r"\D"), "");
 
       for (var i = 0; i < widget.length && i < digits.length; i++) {
         _controllers[i].text = digits[i];
