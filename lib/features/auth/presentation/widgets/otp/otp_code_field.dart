@@ -5,7 +5,8 @@ import '../../../../../shared/theme/app_radius.dart';
 import '../../../../../shared/theme/app_spacing.dart';
 
 class OtpCodeField extends StatefulWidget {
-  const OtpCodeField({required this.onChanged, super.key, this.length = 6});
+  const OtpCodeField({required this.onChanged, super.key, this.length = 6})
+    : assert(length > 0, "OTP length must be greater than 0.");
 
   final int length;
   final ValueChanged<String> onChanged;
@@ -33,29 +34,62 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
       controller.dispose();
     }
 
-    for (final node in _focusNodes) {
-      node.dispose();
+    for (final focusNode in _focusNodes) {
+      focusNode.dispose();
     }
 
     super.dispose();
   }
 
   void _handleChange(int index, String value) {
+    // Handle pasting multiple digits.
     if (value.length > 1) {
-      final digits = value.replaceAll(RegExp(r'\D'), '');
+      final digits = value.replaceAll(RegExp(r"\D"), "");
 
-      for (var i = 0; i < widget.length && i < digits.length; i++) {
-        _controllers[i].text = digits[i];
+      // Clear the current and subsequent fields.
+      for (var i = index; i < widget.length; i++) {
+        _controllers[i].clear();
       }
 
-      final focusIndex = digits.length.clamp(1, widget.length).toInt() - 1;
+      // Distribute the pasted digits across the fields.
+      final availableDigits = digits
+          .split('')
+          .take(widget.length - index)
+          .toList();
 
-      _focusNodes[focusIndex].requestFocus();
-    } else if (value.isNotEmpty && index < widget.length - 1) {
-      _focusNodes[index + 1].requestFocus();
+      for (var i = 0; i < availableDigits.length; i++) {
+        _controllers[index + i].value = TextEditingValue(
+          text: availableDigits[i],
+          selection: const TextSelection.collapsed(offset: 1),
+        );
+      }
+
+      if (availableDigits.isNotEmpty) {
+        final lastIndex = index + availableDigits.length - 1;
+        _focusNodes[lastIndex].requestFocus();
+      }
+
+      _notifyChanged();
+      return;
     }
 
-    widget.onChanged(_controllers.map((item) => item.text).join());
+    if (value.isNotEmpty) {
+      // Move to the next field after entering a digit.
+      if (index < widget.length - 1) {
+        _focusNodes[index + 1].requestFocus();
+      }
+    } else if (index > 0) {
+      // Move backwards when the current digit is deleted.
+      _focusNodes[index - 1].requestFocus();
+    }
+
+    _notifyChanged();
+  }
+
+  void _notifyChanged() {
+    final code = _controllers.map((controller) => controller.text).join();
+
+    widget.onChanged(code);
   }
 
   Widget _buildDigitField(int index, ColorScheme colors, TextTheme textTheme) {
@@ -67,11 +101,13 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
           focusNode: _focusNodes[index],
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
-          maxLength: 1,
+          textInputAction: index == widget.length - 1
+              ? TextInputAction.done
+              : TextInputAction.next,
           style: textTheme.titleLarge,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          autofillHints: index == 0 ? const [AutofillHints.oneTimeCode] : null,
           decoration: InputDecoration(
-            counterText: '',
             hintText: '·',
             filled: true,
             fillColor: colors.surfaceContainer,
@@ -89,9 +125,7 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
               borderSide: BorderSide(color: colors.primary, width: 2),
             ),
           ),
-          onChanged: (value) {
-            _handleChange(index, value);
-          },
+          onChanged: (value) => _handleChange(index, value),
         ),
       ),
     );

@@ -179,9 +179,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
           OtpCodeField(
             onChanged: (value) {
-              setState(() {
-                _code = value;
-              });
+              _code = value;
             },
           ),
 

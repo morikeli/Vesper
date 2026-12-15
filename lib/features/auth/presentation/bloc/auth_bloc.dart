@@ -57,7 +57,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         password: event.password,
       );
 
-      emit(AuthSignupSuccess(username: event.username));
+      emit(AuthSignupSuccess(username: event.email));
     } catch (error) {
       emit(SignupFailure(_errorMessage(error)));
     }
