@@ -18,14 +18,11 @@ class VesperApp extends StatelessWidget {
     return BlocProvider.value(
       value: authBloc,
       child: MaterialApp(
-      title: 'Vesper',
-
-      debugShowCheckedModeBanner: false,
-
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-
-      themeMode: ThemeMode.system,
+        title: 'Vesper',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.system,
         initialRoute: AppRoutes.login,
         routes: {
           AppRoutes.login: (context) => LoginScreen(
