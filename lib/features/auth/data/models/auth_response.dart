@@ -4,22 +4,28 @@ class AuthResponse {
     required this.idToken,
     required this.tokenType,
     required this.expiresIn,
-    required this.authenticated,
+    required this.isAuthenticated,
+    required this.message,
+    required this.isVerified,
   });
 
+  final String message;
   final String accessToken;
   final String idToken;
   final String tokenType;
   final int expiresIn;
-  final bool authenticated;
+  final bool isAuthenticated;
+  final bool isVerified;
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) {
     return AuthResponse(
-      accessToken: json['access_token'] as String,
+      accessToken: json['access_token'] as String? ?? '',
       idToken: json['id_token'] as String? ?? '',
       tokenType: json['token_type'] as String? ?? 'Bearer',
       expiresIn: json['expires_in'] as int? ?? 0,
-      authenticated: json['authenticated'] as bool? ?? true,
+      isAuthenticated: json['is_authenticated'] as bool? ?? false,
+      message: json['message'] as String,
+      isVerified: json['is_verified'] as bool? ?? false,
     );
   }
 }
