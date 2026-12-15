@@ -49,8 +49,22 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
     if (value.length > 1) {
       final digits = value.replaceAll(RegExp(r"\D"), "");
 
-      for (var i = 0; i < widget.length && i < digits.length; i++) {
-        _controllers[i].text = digits[i];
+      // Clear the current and subsequent fields.
+      for (var i = index; i < widget.length; i++) {
+        _controllers[i].clear();
+      }
+
+      // Distribute the pasted digits across the fields.
+      final availableDigits = digits
+          .split('')
+          .take(widget.length - index)
+          .toList();
+
+      for (var i = 0; i < availableDigits.length; i++) {
+        _controllers[index + i].value = TextEditingValue(
+          text: availableDigits[i],
+          selection: const TextSelection.collapsed(offset: 1),
+        );
       }
 
       final focusIndex = digits.length.clamp(1, widget.length).toInt() - 1;
