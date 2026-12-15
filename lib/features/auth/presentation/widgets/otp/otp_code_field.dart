@@ -129,9 +129,7 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
               borderSide: BorderSide(color: colors.primary, width: 2),
             ),
           ),
-          onChanged: (value) {
-            _handleChange(index, value);
-          },
+          onChanged: (value) => _handleChange(index, value),
         ),
       ),
     );
