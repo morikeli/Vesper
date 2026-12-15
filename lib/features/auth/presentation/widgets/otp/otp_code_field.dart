@@ -71,7 +71,9 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
           focusNode: _focusNodes[index],
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
-          maxLength: 1,
+          textInputAction: index == widget.length - 1
+              ? TextInputAction.done
+              : TextInputAction.next,
           style: textTheme.titleLarge,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(
