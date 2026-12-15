@@ -67,14 +67,32 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
         );
       }
 
-      final focusIndex = digits.length.clamp(1, widget.length).toInt() - 1;
+      if (availableDigits.isNotEmpty) {
+        final lastIndex = index + availableDigits.length - 1;
+        _focusNodes[lastIndex].requestFocus();
+      }
 
-      _focusNodes[focusIndex].requestFocus();
-    } else if (value.isNotEmpty && index < widget.length - 1) {
-      _focusNodes[index + 1].requestFocus();
+      _notifyChanged();
+      return;
     }
 
-    widget.onChanged(_controllers.map((item) => item.text).join());
+    if (value.isNotEmpty) {
+      // Move to the next field after entering a digit.
+      if (index < widget.length - 1) {
+        _focusNodes[index + 1].requestFocus();
+      }
+    } else if (index > 0) {
+      // Move backwards when the current digit is deleted.
+      _focusNodes[index - 1].requestFocus();
+    }
+
+    _notifyChanged();
+  }
+
+  void _notifyChanged() {
+    final code = _controllers.map((controller) => controller.text).join();
+
+    widget.onChanged(code);
   }
 
   Widget _buildDigitField(int index, ColorScheme colors, TextTheme textTheme) {
