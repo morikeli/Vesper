@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/network/network_error_handler.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -119,31 +120,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   String _errorMessage(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-
-      if (data is Map<String, dynamic>) {
-        final detail = data["detail"];
-
-        if (detail is String) {
-          return detail;
-        }
-
-        if (detail is List && detail.isNotEmpty) {
-          return detail
-              .map((item) => item is Map ? item['msg'] : item.toString())
-              .join('\n');
-        }
-
-        final message = data["detail"];
-        if (message is String) {
-          return message;
-        }
-      }
-
-      return error.message ?? 'A network error occurred!';
-    }
-
-    return 'Something went wrong! Please try again.';
+    return NetworkErrorHandler.getMessage(error);
   }
 }
