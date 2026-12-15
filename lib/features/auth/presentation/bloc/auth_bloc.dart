@@ -89,7 +89,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       final response = await _authRepository.refreshToken();
 
-      if (!response.authenticated) {
+      if (!response.isAuthenticated) {
         emit(
           const RefreshAccessTokenFailure(
             'Your session could not be refreshed! Please login again.',
