@@ -13,8 +13,11 @@ class ApiClient {
   static Future<ApiClient> create() async {
     final baseUrl = dotenv.env["API_BASE_URL"];
 
-    if (baseUrl == null || baseUrl.isEmpty) {
-      throw Exception("API_BASE_URL is not configured!");
+    if (baseUrl == null || baseUrl.trim().isEmpty) {
+      throw StateError(
+        'Missing required environment variable: API_BASE_URL. '
+        'Ensure it is defined in your .env file.',
+      );
     }
 
     final directory = await getApplicationDocumentsDirectory();
