@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'app_input_decoration.dart';
 
@@ -40,8 +39,6 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
