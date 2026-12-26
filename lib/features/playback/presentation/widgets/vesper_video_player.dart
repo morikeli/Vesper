@@ -1,5 +1,6 @@
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
 
 /// Owns exactly one controller. Remove this widget when a short is inactive.
@@ -40,6 +41,11 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         autoDispose: false,
         looping: widget.isShort,
         handleLifecycle: true,
+        deviceOrientationsOnFullScreen: const [
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ],
+        deviceOrientationsAfterFullScreen: const [DeviceOrientation.portraitUp],
         fit: widget.isShort ? BoxFit.cover : BoxFit.contain,
         aspectRatio: widget.isShort ? 9 / 16 : 16 / 9,
         controlsConfiguration: BetterPlayerControlsConfiguration(
