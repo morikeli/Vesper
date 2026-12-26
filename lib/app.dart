@@ -4,6 +4,7 @@ import 'package:vesper/features/home/domain/repositories/home_repository.dart';
 import 'package:vesper/features/home/presentation/bloc/home_bloc.dart';
 import 'package:vesper/features/home/presentation/bloc/home_event.dart';
 import 'package:vesper/features/home/presentation/views/home_screen.dart';
+import 'package:vesper/features/playback/domain/repositories/playback_repository.dart';
 
 import 'core/routes/app_routes.dart';
 import 'features/auth/presentation/views/login_screen.dart';
@@ -17,10 +18,12 @@ class VesperApp extends StatelessWidget {
     super.key,
     required this.authBloc,
     required this.homeRepository,
+    required this.videoPlaybackRepository,
   });
 
   final AuthBloc authBloc;
   final HomeRepository homeRepository;
+  final PlaybackRepository videoPlaybackRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -97,9 +100,11 @@ class VesperApp extends StatelessWidget {
             return MaterialPageRoute(
               settings: settings,
               builder: (context) => BlocProvider(
-                create: (_) => HomeBloc(homeRepository: homeRepository)..add(FeedIsLoading()),
-                child: HomeScreen(),
-              )
+                create: (_) =>
+                    HomeBloc(homeRepository: homeRepository)
+                      ..add(FeedIsLoading()),
+                child: HomeScreen(videoPlaybackRepo: videoPlaybackRepository),
+              ),
             );
           }
 

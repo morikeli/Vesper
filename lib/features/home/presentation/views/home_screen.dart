@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vesper/features/playback/domain/repositories/playback_repository.dart';
 
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/loading/loading_widget.dart';
+import '../../../playback/presentation/views/shorts_player_screen.dart';
+import '../../../playback/presentation/views/video_player_screen.dart';
 import '../../data/models/video_model.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
@@ -17,7 +20,9 @@ import '../widgets/shorts_video_card.dart';
 import '../widgets/video_feed_card.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.videoPlaybackRepo});
+
+  final PlaybackRepository videoPlaybackRepo;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -49,10 +54,35 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openVideo(VideoModel video) {
-    // Connect to the video player route when implemented.
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('Selected: ${video.title}')));
+    final state = context.read<HomeBloc>().state;
+
+    if (video.isShort) {
+      final shorts = state.shorts;
+
+      final index = shorts.indexWhere((item) => item.id == video.id);
+
+      if (index < 0) return;
+
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ShortsPlayerScreen(
+            videos: shorts,
+            initialIndex: index,
+            repository: widget.videoPlaybackRepo,
+          ),
+        ),
+      );
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => VideoPlayerScreen(
+            video: video,
+            upNext: state.longVideos,
+            repository: widget.videoPlaybackRepo,
+          ),
+        ),
+      );
+    }
   }
 
   void _changeNavigation(int index) {
@@ -136,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final shorts = state.shorts;
+    final shorts = state.shorts.take(6).toList();
     final longVideos = state.longVideos;
 
     final showShorts = state.category == 'All' || state.category == 'Shorts';

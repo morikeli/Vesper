@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:vesper/features/home/data/datasources/home_remote_datasource.dart';
 import 'package:vesper/features/home/data/repositories/home_repository_impl.dart';
+import 'package:vesper/features/playback/data/datasources/playback_remote_datasource.dart';
+import 'package:vesper/features/playback/data/repositories/playback_repository_impl.dart';
 import 'app.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/token_storage.dart';
@@ -36,5 +38,19 @@ void main() async {
   // Home
   final homeDataSource = HomeRemoteDataSource(apiClient);
   final homeRepository = HomeRepositoryImpl(remoteDataSource: homeDataSource);
-  runApp(VesperApp(authBloc: authBloc, homeRepository: homeRepository));
+
+  // Video playback
+  // Initialize playback repository
+  final playbackDataSource = PlaybackRemoteDatasource(apiClient);
+  final playbackRepository = PlaybackRepositoryImpl(
+    datasource: playbackDataSource,
+  );
+
+  runApp(
+    VesperApp(
+      authBloc: authBloc,
+      homeRepository: homeRepository,
+      videoPlaybackRepository: playbackRepository,
+    ),
+  );
 }

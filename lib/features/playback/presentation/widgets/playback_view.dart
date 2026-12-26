@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vesper/shared/widgets/app_button.dart';
+import 'package:vesper/shared/widgets/loading/app_skeletonizer.dart';
+import '../../domain/repositories/playback_repository.dart';
+import '../bloc/playback_bloc.dart';
+import '../bloc/playback_event.dart';
+import '../bloc/playback_state.dart';
+import 'vesper_video_player.dart';
+
+class PlaybackView extends StatelessWidget {
+  const PlaybackView({
+    super.key,
+    required this.videoId,
+    required this.repository,
+    this.isShort = false,
+    this.onViewRecorded,
+  });
+  final String videoId;
+  final bool isShort;
+  final PlaybackRepository repository;
+  final ValueChanged<int>? onViewRecorded;
+
+  Future<void> _updateViewCount() async {
+    try {
+      final result = await repository.updateViewCount(videoId);
+  
+      onViewRecorded?.call(result.viewCount);
+    } catch (error) {
+      debugPrint('Failed to record video view: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<PlaybackBloc, PlaybackState>(
+      builder: (context, state) {
+        void retry() =>
+            context.read<PlaybackBloc>().add(PlaybackRequested(videoId));
+        if (state is VideoIsReady) {
+          return VesperVideoPlayer(
+            key: ValueKey(state.playback.url),
+            url: state.playback.url,
+            isShort: isShort,
+            onRetry: retry,
+            onFirstPlay: _updateViewCount,
+          );
+        }
+        if (state is PlaybackFailure) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  state.message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                const SizedBox(height: 12),
+                AppButton(label: 'Retry', isExpanded: false, onPressed: retry),
+              ],
+            ),
+          );
+        }
+        return const AppSkeletonizer(
+          enabled: true,
+          child: ColoredBox(color: Colors.grey),
+        );
+      },
+    );
+  }
+}
