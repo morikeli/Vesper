@@ -43,6 +43,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                 key: ValueKey(widget.video.id),
                 videoId: widget.video.id,
                 repository: widget.repository,
+                onViewRecorded: (count) {
+                  if (!mounted) return;
+
+                  setState(() {
+                    _viewCount = count;
+                  });
+                },
               ),
             ),
           ),
