@@ -33,6 +33,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   bool _failed = false;
   bool _playing = false;
   bool _viewRecorded = false;
+  bool _disposing = false;
 
   @override
   void initState() {
@@ -147,6 +148,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 
   @override
   void dispose() {
+    _disposing = true;
     WidgetsBinding.instance.removeObserver(this);
     widget.coordinator.detach(_controller);
     WakelockPlus.disable();
