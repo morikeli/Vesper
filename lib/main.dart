@@ -33,7 +33,8 @@ void main() async {
   );
 
   // Initialize auth bloc
-  final authBloc = AuthBloc(authRepository: authRepository);
+  final authBloc = AuthBloc(authRepository: authRepository)
+    ..add(SessionRestoreRequested());
 
   // Home
   final homeDataSource = HomeRemoteDataSource(apiClient);

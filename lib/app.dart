@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vesper/features/auth/presentation/views/auth_gate.dart';
 import 'package:vesper/features/home/domain/repositories/home_repository.dart';
 import 'package:vesper/features/home/presentation/bloc/home_bloc.dart';
 import 'package:vesper/features/home/presentation/bloc/home_event.dart';
@@ -35,7 +36,7 @@ class VesperApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeMode.system,
-        initialRoute: AppRoutes.login,
+        home: AuthGate(),
         routes: {
           AppRoutes.login: (context) => LoginScreen(
             onUseOtp: () {},
