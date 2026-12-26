@@ -2,15 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
 import 'package:vesper/shared/widgets/loading/app_skeletonizer.dart';
+import '../../domain/repositories/playback_repository.dart';
 import '../bloc/playback_bloc.dart';
 import '../bloc/playback_event.dart';
 import '../bloc/playback_state.dart';
 import 'vesper_video_player.dart';
 
 class PlaybackView extends StatelessWidget {
-  const PlaybackView({super.key, required this.videoId, this.isShort = false});
+  const PlaybackView({
+    super.key,
+    required this.videoId,
+    required this.repository,
+    this.isShort = false,
+    this.onViewRecorded,
+  });
   final String videoId;
   final bool isShort;
+  final PlaybackRepository repository;
+  final ValueChanged<int>? onViewRecorded;
+
+  Future<void> _updateViewCount() async {
+    try {
+      final result = await repository.updateViewCount(videoId);
+  
+      onViewRecorded?.call(result.viewCount);
+    } catch (error) {
+      debugPrint('Failed to record video view: $error');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +43,7 @@ class PlaybackView extends StatelessWidget {
             url: state.playback.url,
             isShort: isShort,
             onRetry: retry,
+            onFirstPlay: _updateViewCount,
           );
         }
         if (state is PlaybackFailure) {
