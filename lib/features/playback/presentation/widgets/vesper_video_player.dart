@@ -2,6 +2,7 @@ import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../../shared/theme/app_colors.dart';
 
@@ -67,7 +68,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           iconsColor: Colors.white,
         ),
         // React to playback lifecycle events emitted by BetterPlayer.
-        eventListener: (event) {
+        eventListener: (event) async {
           // Shorts track play/pause state in the UI so overlays/controls stay in sync;
           // guard with `mounted` to avoid setState after dispose.
           if (widget.isShort &&
@@ -91,6 +92,17 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               !_viewRecorded) {
             _viewRecorded = true;
             widget.onFirstPlay?.call();
+          }
+
+          // Keep the screen awake while playback is actively running.
+          if (event.betterPlayerEventType == BetterPlayerEventType.play) {
+            await WakelockPlus.enable();
+          }
+
+          // Release the wake lock when playback pauses or finishes so the screen can dim/lock normally.
+          if (event.betterPlayerEventType == BetterPlayerEventType.pause ||
+              event.betterPlayerEventType == BetterPlayerEventType.finished) {
+            await WakelockPlus.disable();
           }
         },
       ),
