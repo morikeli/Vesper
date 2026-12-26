@@ -9,6 +9,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc({required AuthRepository authRepository})
     : _authRepository = authRepository,
       super(const AuthInitial()) {
+    on<SessionRestoreRequested>(_onSessionRestoreRequested);
     on<LoginRequested>(_onLoginRequested);
     on<SignupRequested>(_onSignupRequested);
     on<VerifyEmailRequested>(_onVerifyEmailRequested);
@@ -17,6 +18,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   final AuthRepository _authRepository;
+
+  Future<void> _onSessionRestoreRequested(
+    SessionRestoreRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const SessionRestoring());
+
+    try {
+      final response = await _authRepository.refreshToken();
+
+      if (response.isAuthenticated && response.accessToken.isNotEmpty) {
+        emit(IsAuthenticated(response: response));
+        return;
+      }
+
+      emit(const AuthLoggedOut());
+    } catch (_) {
+      emit(const AuthLoggedOut());
+    }
+  }
 
   Future<void> _onLoginRequested(
     LoginRequested event,
