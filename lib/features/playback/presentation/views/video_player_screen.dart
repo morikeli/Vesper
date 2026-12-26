@@ -60,7 +60,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               children: [
                 Text(widget.video.title, style: text.titleLarge),
                 const SizedBox(height: AppSpacing.sm),
-                Text('${widget.video.formattedViews} views', style: text.bodySmall),
+                Text('$_viewCount views', style: text.bodySmall),
                 const SizedBox(height: AppSpacing.lg),
                 Text(widget.video.creatorName, style: text.titleMedium),
                 if (widget.video.description != null &&
