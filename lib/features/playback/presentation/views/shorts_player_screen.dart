@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vesper/features/home/data/models/video_model.dart';
 import '../../domain/repositories/playback_repository.dart';
+import '../controllers/video_playback_coordinator.dart';
 import '../widgets/playback_scope.dart';
 
 /// [videos] must contain shorts only. The initial index is relative to that list.
@@ -22,6 +23,7 @@ class ShortsPlayerScreen extends StatefulWidget {
 class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   late final PageController _pages;
   late int _active;
+  final _coordinator = VideoPlaybackCoordinator();
   @override
   void initState() {
     super.initState();
@@ -31,6 +33,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
 
   @override
   void dispose() {
+    _coordinator.dispose();
     _pages.dispose();
     super.dispose();
   }
@@ -72,6 +75,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                         key: ValueKey(video.id),
                         videoId: video.id,
                         repository: widget.repository,
+                        coordinator: _coordinator,
                         isShort: true,
                       ),
                     Positioned(
