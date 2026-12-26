@@ -171,13 +171,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
-            onTap: () {
-              if (_playing) {
-                _controller.pause();
-              } else {
-                _controller.play();
-              }
-            },
+            onTap: () => _playing ? _controller.pause() : _controller.play(),
             child: _playing
                 ? const SizedBox.expand()
                 : const Center(
