@@ -22,11 +22,41 @@ class VideoPlayerScreen extends StatefulWidget {
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   late int _viewCount;
+  late VideoModel _current;
+  bool _showPlayer = true;
+  final _coordinator = VideoPlaybackCoordinator();
+  final _scroll = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _viewCount = widget.video.viewCount;
+    _current = widget.video;
+    _viewCount = _current.viewCount;
+  }
+
+  @override
+  void dispose() {
+    _coordinator.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _openNext(VideoModel video) {
+    if (video.id == _current.id) return;
+    _coordinator.switchPlayer(
+      removePlayer: () {
+        if (mounted) setState(() => _showPlayer = false);
+      },
+      showPlayer: () {
+        if (!mounted) return;
+        setState(() {
+          _current = video;
+          _viewCount = video.viewCount;
+          _showPlayer = true;
+        });
+        if (_scroll.hasClients) _scroll.jumpTo(0);
+      },
+    );
   }
 
   @override
