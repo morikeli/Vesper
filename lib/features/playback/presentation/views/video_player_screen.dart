@@ -115,19 +115,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             ))
               UpNextVideoCard(
                 video: item,
-                onTap: () {
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute<void>(
-                      builder: (_) => VideoPlayerScreen(
-                        video: item,
-                        repository: widget.repository,
-                        upNext: widget.upNext
-                            .where((v) => v.id != item.id)
-                            .toList(),
-                      ),
-                    ),
-                  );
-                },
+                onTap: () => _openNext(item),
               ),
           ],
         ],
