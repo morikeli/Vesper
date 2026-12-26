@@ -88,7 +88,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                     builder: (_) => VideoPlayerScreen(
                       video: item,
                       repository: widget.repository,
-                      upNext: widget.upNext.where((v) => v.id != item.id).toList(),
+                      upNext: widget.upNext
+                          .where((v) => v.id != item.id)
+                          .toList(),
                     ),
                   ),
                 ),
