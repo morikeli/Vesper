@@ -1,4 +1,5 @@
 import 'package:better_player_plus/better_player_plus.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
@@ -43,7 +44,9 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         autoPlay: true,
         autoDispose: false,
         looping: widget.isShort,
-        handleLifecycle: true,
+        handleLifecycle: false,
+        autoDetectFullscreenAspectRatio: true,
+        autoDetectFullscreenDeviceOrientation: true,
         deviceOrientationsOnFullScreen: const [
           DeviceOrientation.landscapeLeft,
           DeviceOrientation.landscapeRight,
@@ -60,12 +63,20 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           enableSkips: true,
           enablePlaybackSpeed: true,
           enableSubtitles: true,
-          progressBarPlayedColor: AppColors.brandCrimson,
+          progressBarPlayedColor: AppColors.brandAmber,
           progressBarHandleColor: AppColors.brandCrimson,
           progressBarBufferedColor: Colors.white54,
           progressBarBackgroundColor: Colors.white24,
           controlBarColor: Colors.black54,
-          iconsColor: Colors.white,
+          iconsColor: AppColors.brandCrimson,
+          playIcon: CupertinoIcons.play_fill,
+          pauseIcon: CupertinoIcons.pause_fill,
+          muteIcon: CupertinoIcons.volume_off,
+          unMuteIcon: CupertinoIcons.volume_up,
+          fullscreenEnableIcon: CupertinoIcons.fullscreen,
+          fullscreenDisableIcon: CupertinoIcons.fullscreen_exit,
+          skipBackIcon: CupertinoIcons.gobackward_10,
+          skipForwardIcon: CupertinoIcons.goforward_10,
         ),
         // React to playback lifecycle events emitted by BetterPlayer.
         eventListener: (event) async {
@@ -133,6 +144,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    WakelockPlus.disable();
     _controller.dispose();
     super.dispose();
   }
@@ -170,8 +182,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
                 ? const SizedBox.expand()
                 : const Center(
                     child: Icon(
-                      Icons.play_arrow,
-                      color: Colors.white,
+                      CupertinoIcons.play_circle_fill,
+                      color: AppColors.brandCrimson,
                       size: 56,
                     ),
                   ),
