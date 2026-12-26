@@ -6,5 +6,6 @@ class PlaybackRepositoryImpl implements PlaybackRepository {
   const PlaybackRepositoryImpl({required this._datasource});
   final PlaybackRemoteDatasource _datasource;
   @override
-  Future<PlaybackModel> getPlayback(String videoId) => _datasource.getPlayback(videoId);
+  Future<PlaybackModel> getPlayback(String videoId) =>
+      _datasource.getPlayback(videoId);
 }
