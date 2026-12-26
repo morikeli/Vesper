@@ -3,6 +3,7 @@ import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_spacing.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../widgets/playback_scope.dart';
+import '../controllers/video_playback_coordinator.dart';
 import '../widgets/up_next_video_card.dart';
 
 class VideoPlayerScreen extends StatefulWidget {
