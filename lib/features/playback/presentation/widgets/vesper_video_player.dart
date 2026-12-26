@@ -9,10 +9,12 @@ class VesperVideoPlayer extends StatefulWidget {
     required this.url,
     this.isShort = false,
     required this.onRetry,
+    this.onFirstPlay,
   });
   final String url;
   final bool isShort;
   final VoidCallback onRetry;
+  final VoidCallback? onFirstPlay;
   @override
   State<VesperVideoPlayer> createState() => _VesperVideoPlayerState();
 }
@@ -22,6 +24,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   late BetterPlayerController _controller;
   bool _failed = false;
   bool _playing = false;
+  bool _viewRecorded = false;
 
   @override
   void initState() {
@@ -55,6 +58,13 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           if (event.betterPlayerEventType == BetterPlayerEventType.exception &&
               mounted) {
             setState(() => _failed = true);
+          }
+
+          // Record a view once on the very first play event
+          if (event.betterPlayerEventType == BetterPlayerEventType.play &&
+              !_viewRecorded) {
+            _viewRecorded = true;
+            widget.onFirstPlay?.call();
           }
         },
       ),
