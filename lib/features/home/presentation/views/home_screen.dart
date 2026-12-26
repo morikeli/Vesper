@@ -1,0 +1,247 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/widgets/loading/loading_widget.dart';
+import '../../data/models/video_model.dart';
+import '../bloc/home_bloc.dart';
+import '../bloc/home_event.dart';
+import '../bloc/home_state.dart';
+import '../widgets/featured_video_card.dart';
+import '../widgets/home_bottom_navigation.dart';
+import '../widgets/home_category_bar.dart';
+import '../widgets/home_header.dart';
+import '../widgets/home_screen_skeleton.dart';
+import '../widgets/home_section_header.dart';
+import '../widgets/shorts_video_card.dart';
+import '../widgets/video_feed_card.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  int _navigationIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 300) {
+      context.read<HomeBloc>().add(const HomeNextPageRequested());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _openVideo(VideoModel video) {
+    // Connect to the video player route when implemented.
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Selected: ${video.title}')));
+  }
+
+  void _changeNavigation(int index) {
+    if (index == 0 || index == 1) {
+      setState(() => _navigationIndex = index);
+
+      context.read<HomeBloc>().add(
+        HomeCategoryChanged(index == 1 ? 'Shorts' : 'All'),
+      );
+
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(0);
+      }
+
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('This screen is not available yet.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      bottomNavigationBar: HomeBottomNavigation(
+        currentIndex: _navigationIndex,
+        onChanged: _changeNavigation,
+      ),
+      body: SafeArea(
+        child: BlocBuilder<HomeBloc, HomeState>(
+          builder: (context, state) {
+            return Column(
+              children: [
+                HomeHeader(
+                  onSearch: () {
+                    // Implement search when supported by the API.
+                  },
+                  onNotifications: () {
+                    // Implement notifications screen.
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                HomeCategoryBar(
+                  selected: state.category,
+                  onSelected: (category) {
+                    context.read<HomeBloc>().add(HomeCategoryChanged(category));
+                  },
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Expanded(child: _buildContent(context, state)),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, HomeState state) {
+    if (state.status == HomeStatus.initial ||
+        state.status == HomeStatus.loading) {
+      return const HomeScreenSkeleton();
+    }
+
+    if (state.status == HomeStatus.failure) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(state.error ?? 'Something went wrong.'),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton(
+              onPressed: () {
+                context.read<HomeBloc>().add(const HomeRefreshed());
+              },
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final shorts = state.shorts;
+    final longVideos = state.longVideos;
+
+    final showShorts = state.category == 'All' || state.category == 'Shorts';
+
+    final showLong = state.category == 'All' || state.category == 'Long-form';
+
+    final featured = state.category == 'All' && longVideos.isNotEmpty
+        ? longVideos.first
+        : null;
+
+    final feedVideos = showLong
+        ? longVideos.where((video) => video.id != featured?.id).toList()
+        : <VideoModel>[];
+
+    return RefreshIndicator.adaptive(
+      onRefresh: () async {
+        final bloc = context.read<HomeBloc>();
+        final completed = bloc.stream.firstWhere(
+          (s) =>
+              s.status == HomeStatus.success || s.status == HomeStatus.failure,
+        );
+
+        bloc.add(const HomeRefreshed());
+        await completed;
+      },
+      child: ListView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpacing.section),
+        children: [
+          if (featured != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageMargin,
+              ),
+              child: FeaturedVideoCard(
+                video: featured,
+                onTap: () => _openVideo(featured),
+              ),
+            ),
+
+          if (showShorts && shorts.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.section),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
+              child: HomeSectionHeader(title: 'Shorts'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              height: 320,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageMargin,
+                ),
+                itemCount: shorts.length,
+                separatorBuilder: (_, __) =>
+                    const SizedBox(width: AppSpacing.md),
+                itemBuilder: (context, index) {
+                  final video = shorts[index];
+
+                  return ShortVideoCard(
+                    video: video,
+                    onTap: () => _openVideo(video),
+                  );
+                },
+              ),
+            ),
+          ],
+
+          if (showLong && feedVideos.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.section),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
+              child: HomeSectionHeader(title: 'Long-form videos'),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            ...feedVideos.map(
+              (video) => Padding(
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.pageMargin,
+                  right: AppSpacing.pageMargin,
+                  bottom: AppSpacing.section,
+                ),
+                child: VideoFeedCard(
+                  video: video,
+                  onTap: () => _openVideo(video),
+                ),
+              ),
+            ),
+          ],
+
+          if (state.videos.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.section),
+              child: Center(child: Text('No videos available yet.')),
+            ),
+
+          if (state.loadingMore)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Center(child: AppLoadingIndicator()),
+            ),
+        ],
+      ),
+    );
+  }
+}

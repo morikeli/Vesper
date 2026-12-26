@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vesper/features/home/domain/repositories/home_repository.dart';
+import 'package:vesper/features/home/presentation/bloc/home_bloc.dart';
+import 'package:vesper/features/home/presentation/bloc/home_event.dart';
+import 'package:vesper/features/home/presentation/views/home_screen.dart';
 
 import 'core/routes/app_routes.dart';
 import 'features/auth/presentation/views/login_screen.dart';
@@ -9,9 +13,14 @@ import 'shared/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 
 class VesperApp extends StatelessWidget {
-  const VesperApp({super.key, required this.authBloc});
+  const VesperApp({
+    super.key,
+    required this.authBloc,
+    required this.homeRepository,
+  });
 
   final AuthBloc authBloc;
+  final HomeRepository homeRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -87,9 +96,10 @@ class VesperApp extends StatelessWidget {
           if (settings.name == AppRoutes.home) {
             return MaterialPageRoute(
               settings: settings,
-              builder: (context) => const Scaffold(
-                body: Center(child: Text('Welcome to Vesper')),
-              ),
+              builder: (context) => BlocProvider(
+                create: (_) => HomeBloc(homeRepository: homeRepository)..add(FeedIsLoading()),
+                child: HomeScreen(),
+              )
             );
           }
 
