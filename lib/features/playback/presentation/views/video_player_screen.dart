@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:vesper/features/home/data/models/video_model.dart';
+import 'package:vesper/shared/theme/app_spacing.dart';
+import '../../domain/repositories/playback_repository.dart';
+import '../widgets/playback_scope.dart';
+
+class VideoPlayerScreen extends StatelessWidget {
+  const VideoPlayerScreen({
+    super.key,
+    required this.video,
+    required this.repository,
+    this.upNext = const [],
+  });
+  final VideoModel video;
+  final PlaybackRepository repository;
+  final List<VideoModel> upNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Video')),
+      body: ListView(
+        children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: ColoredBox(
+              color: Colors.black,
+              child: PlaybackScope(
+                key: ValueKey(video.id),
+                videoId: video.id,
+                repository: repository,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.pageMargin),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(video.title, style: text.titleLarge),
+                const SizedBox(height: AppSpacing.sm),
+                Text('${video.formattedViews} views', style: text.bodySmall),
+                const SizedBox(height: AppSpacing.lg),
+                Text(video.creatorName, style: text.titleMedium),
+                if (video.description != null &&
+                    video.description!.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(video.description!, style: text.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+          if (upNext.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.pageMargin),
+              child: Text('Up next', style: text.titleLarge),
+            ),
+            for (final item in upNext.where(
+              (v) => !v.isShort && v.id != video.id,
+            ))
+              ListTile(
+                leading: const Icon(Icons.play_circle_outline),
+                title: Text(item.title),
+                subtitle: Text(item.creatorName),
+                onTap: () => Navigator.of(context).pushReplacement(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VideoPlayerScreen(
+                      video: item,
+                      repository: repository,
+                      upNext: upNext.where((v) => v.id != item.id).toList(),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
