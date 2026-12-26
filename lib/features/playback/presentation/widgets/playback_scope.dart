@@ -11,17 +11,24 @@ class PlaybackScope extends StatelessWidget {
     required this.videoId,
     required this.repository,
     this.isShort = false,
+    this.onViewRecorded,
   });
   final String videoId;
   final PlaybackRepository repository;
   final bool isShort;
+  final ValueChanged<int>? onViewRecorded;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
           PlaybackBloc(repository: repository)..add(PlaybackRequested(videoId)),
-      child: PlaybackView(videoId: videoId, isShort: isShort),
+      child: PlaybackView(
+        videoId: videoId,
+        isShort: isShort,
+        repository: repository,
+        onViewRecorded: onViewRecorded,
+      ),
     );
   }
 }
