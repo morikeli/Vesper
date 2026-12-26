@@ -35,6 +35,17 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
     super.dispose();
   }
 
+  void _switchTo(int index) {
+    _coordinator.switchPlayer(
+      removePlayer: () {
+        if (mounted) setState(() => _active = -1);
+      },
+      showPlayer: () {
+        if (mounted) setState(() => _active = index);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -50,7 +61,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
               controller: _pages,
               scrollDirection: Axis.vertical,
               itemCount: widget.videos.length,
-              onPageChanged: (index) => setState(() => _active = index),
+              onPageChanged: _switchTo,
               itemBuilder: (context, index) {
                 final video = widget.videos[index];
                 return Stack(
