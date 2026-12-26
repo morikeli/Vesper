@@ -3,6 +3,7 @@ import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_spacing.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../widgets/playback_scope.dart';
+import '../widgets/up_next_video_card.dart';
 
 class VideoPlayerScreen extends StatefulWidget {
   const VideoPlayerScreen({
@@ -79,21 +80,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             for (final item in widget.upNext.where(
               (v) => !v.isShort && v.id != widget.video.id,
             ))
-              ListTile(
-                leading: const Icon(Icons.play_circle_outline),
-                title: Text(item.title),
-                subtitle: Text(item.creatorName),
-                onTap: () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute<void>(
-                    builder: (_) => VideoPlayerScreen(
-                      video: item,
-                      repository: widget.repository,
-                      upNext: widget.upNext
-                          .where((v) => v.id != item.id)
-                          .toList(),
+              UpNextVideoCard(
+                video: item,
+                onTap: () {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute<void>(
+                      builder: (_) => VideoPlayerScreen(
+                        video: item,
+                        repository: widget.repository,
+                        upNext: widget.upNext
+                            .where((v) => v.id != item.id)
+                            .toList(),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
           ],
         ],
