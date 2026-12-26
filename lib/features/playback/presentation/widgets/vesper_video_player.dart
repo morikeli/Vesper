@@ -45,7 +45,10 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         controlsConfiguration: BetterPlayerControlsConfiguration(
           showControls: !widget.isShort,
         ),
+        // React to playback lifecycle events emitted by BetterPlayer.
         eventListener: (event) {
+          // Shorts track play/pause state in the UI so overlays/controls stay in sync;
+          // guard with `mounted` to avoid setState after dispose.
           if (widget.isShort &&
               mounted &&
               (event.betterPlayerEventType == BetterPlayerEventType.play ||
@@ -55,6 +58,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
                   event.betterPlayerEventType == BetterPlayerEventType.play,
             );
           }
+
+          // Mark the player as failed on playback errors if the widget is still active.
           if (event.betterPlayerEventType == BetterPlayerEventType.exception &&
               mounted) {
             setState(() => _failed = true);
