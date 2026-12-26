@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:vesper/features/home/data/datasources/home_remote_datasource.dart';
+import 'package:vesper/features/home/data/repositories/home_repository_impl.dart';
 import 'app.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/token_storage.dart';
@@ -13,22 +15,26 @@ void main() async {
   // load environment variables
   await dotenv.load(fileName: ".env");
 
-  // Initialize API client
-  final apiClient = await ApiClient.create();
-
   // Initialize token storage
   final tokenStorage = TokenStorage();
 
+  // Initialize API client
+  final apiClient = await ApiClient.create(tokenStorgae: tokenStorage);
+
   // Initialize remote data source
-  final remoteDataSource = AuthRemoteDataSource(apiClient);
+  final authDataSource = AuthRemoteDataSource(apiClient);
 
   // Initialize auth repository
   final authRepository = AuthRepositoryImpl(
     tokenStorage: tokenStorage,
-    remoteDataSource: remoteDataSource,
+    remoteDataSource: authDataSource,
   );
 
   // Initialize auth bloc
   final authBloc = AuthBloc(authRepository: authRepository);
-  runApp(VesperApp(authBloc: authBloc));
+
+  // Home
+  final homeDataSource = HomeRemoteDataSource(apiClient);
+  final homeRepository = HomeRepositoryImpl(remoteDataSource: homeDataSource);
+  runApp(VesperApp(authBloc: authBloc, homeRepository: homeRepository));
 }
