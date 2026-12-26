@@ -20,6 +20,14 @@ class VideoPlayerScreen extends StatefulWidget {
 }
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
+  late int _viewCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewCount = widget.video.viewCount;
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
