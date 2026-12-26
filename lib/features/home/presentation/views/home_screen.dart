@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final shorts = state.shorts;
+    final shorts = state.shorts.take(6).toList();
     final longVideos = state.longVideos;
 
     final showShorts = state.category == 'All' || state.category == 'Shorts';
