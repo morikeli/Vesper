@@ -1,0 +1,135 @@
+import 'package:better_player_plus/better_player_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:vesper/shared/widgets/app_button.dart';
+
+/// Owns exactly one controller. Remove this widget when a short is inactive.
+class VesperVideoPlayer extends StatefulWidget {
+  const VesperVideoPlayer({
+    super.key,
+    required this.url,
+    this.isShort = false,
+    required this.onRetry,
+  });
+  final String url;
+  final bool isShort;
+  final VoidCallback onRetry;
+  @override
+  State<VesperVideoPlayer> createState() => _VesperVideoPlayerState();
+}
+
+class _VesperVideoPlayerState extends State<VesperVideoPlayer>
+    with WidgetsBindingObserver {
+  late BetterPlayerController _controller;
+  bool _failed = false;
+  bool _playing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _create();
+  }
+
+  void _create() {
+    _controller = BetterPlayerController(
+      BetterPlayerConfiguration(
+        autoPlay: true,
+        autoDispose: false,
+        looping: widget.isShort,
+        handleLifecycle: true,
+        fit: widget.isShort ? BoxFit.cover : BoxFit.contain,
+        aspectRatio: widget.isShort ? 9 / 16 : 16 / 9,
+        controlsConfiguration: BetterPlayerControlsConfiguration(
+          showControls: !widget.isShort,
+        ),
+        eventListener: (event) {
+          if (widget.isShort &&
+              mounted &&
+              (event.betterPlayerEventType == BetterPlayerEventType.play ||
+                  event.betterPlayerEventType == BetterPlayerEventType.pause)) {
+            setState(
+              () => _playing =
+                  event.betterPlayerEventType == BetterPlayerEventType.play,
+            );
+          }
+          if (event.betterPlayerEventType == BetterPlayerEventType.exception &&
+              mounted) {
+            setState(() => _failed = true);
+          }
+        },
+      ),
+      betterPlayerDataSource: BetterPlayerDataSource(
+        BetterPlayerDataSourceType.network,
+        widget.url,
+        videoFormat: BetterPlayerVideoFormat.hls,
+      ),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant VesperVideoPlayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Parent must give a new key when the URL changes.
+    assert(oldWidget.url == widget.url && oldWidget.isShort == widget.isShort);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      _controller.pause();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: AppButton(
+            label: 'Retry playback',
+            isExpanded: false,
+            onPressed: widget.onRetry,
+          ),
+        ),
+      );
+    }
+    if (!widget.isShort) return BetterPlayer(controller: _controller);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        BetterPlayer(controller: _controller),
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () {
+              if (_playing) {
+                _controller.pause();
+              } else {
+                _controller.play();
+              }
+            },
+            child: _playing
+                ? const SizedBox.expand()
+                : const Center(
+                    child: Icon(
+                      Icons.play_arrow,
+                      color: Colors.white,
+                      size: 56,
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+}
