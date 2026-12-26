@@ -62,26 +62,29 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final videoId = _current.id;
     return Scaffold(
       appBar: AppBar(title: const Text('Video')),
       body: ListView(
+        controller: _scroll,
         children: [
           AspectRatio(
             aspectRatio: 16 / 9,
             child: ColoredBox(
               color: Colors.black,
-              child: PlaybackScope(
-                key: ValueKey(widget.video.id),
-                videoId: widget.video.id,
+              child: _showPlayer ? PlaybackScope(
+                key: ValueKey(_current.id),
+                videoId: _current.id,
+                coordinator: _coordinator,
                 repository: widget.repository,
                 onViewRecorded: (count) {
-                  if (!mounted) return;
+                  if (!mounted || _current.id != videoId) return;
 
                   setState(() {
                     _viewCount = count;
                   });
                 },
-              ),
+              ) : const SizedBox.expand(),
             ),
           ),
           Padding(
@@ -89,15 +92,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.video.title, style: text.titleLarge),
+                Text(_current.title, style: text.titleLarge),
                 const SizedBox(height: AppSpacing.sm),
                 Text('$_viewCount views', style: text.bodySmall),
                 const SizedBox(height: AppSpacing.lg),
-                Text(widget.video.creatorName, style: text.titleMedium),
-                if (widget.video.description != null &&
-                    widget.video.description!.isNotEmpty) ...[
+                Text(_current.creatorName, style: text.titleMedium),
+                if (_current.description != null &&
+                    _current.description!.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Text(widget.video.description!, style: text.bodyMedium),
+                  Text(_current.description!, style: text.bodyMedium),
                 ],
               ],
             ),
@@ -108,7 +111,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               child: Text('Up next', style: text.titleLarge),
             ),
             for (final item in widget.upNext.where(
-              (v) => !v.isShort && v.id != widget.video.id,
+              (v) => !v.isShort && v.id != _current.id,
             ))
               UpNextVideoCard(
                 video: item,
