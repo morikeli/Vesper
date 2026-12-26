@@ -4,7 +4,7 @@ import 'package:vesper/shared/theme/app_spacing.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../widgets/playback_scope.dart';
 
-class VideoPlayerScreen extends StatelessWidget {
+class VideoPlayerScreen extends StatefulWidget {
   const VideoPlayerScreen({
     super.key,
     required this.video,
@@ -15,6 +15,11 @@ class VideoPlayerScreen extends StatelessWidget {
   final PlaybackRepository repository;
   final List<VideoModel> upNext;
 
+  @override
+  State<VideoPlayerScreen> createState() => _VideoPlayerScreenState();
+}
+
+class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -27,9 +32,9 @@ class VideoPlayerScreen extends StatelessWidget {
             child: ColoredBox(
               color: Colors.black,
               child: PlaybackScope(
-                key: ValueKey(video.id),
-                videoId: video.id,
-                repository: repository,
+                key: ValueKey(widget.video.id),
+                videoId: widget.video.id,
+                repository: widget.repository,
               ),
             ),
           ),
@@ -38,26 +43,26 @@ class VideoPlayerScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(video.title, style: text.titleLarge),
+                Text(widget.video.title, style: text.titleLarge),
                 const SizedBox(height: AppSpacing.sm),
-                Text('${video.formattedViews} views', style: text.bodySmall),
+                Text('${widget.video.formattedViews} views', style: text.bodySmall),
                 const SizedBox(height: AppSpacing.lg),
-                Text(video.creatorName, style: text.titleMedium),
-                if (video.description != null &&
-                    video.description!.isNotEmpty) ...[
+                Text(widget.video.creatorName, style: text.titleMedium),
+                if (widget.video.description != null &&
+                    widget.video.description!.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Text(video.description!, style: text.bodyMedium),
+                  Text(widget.video.description!, style: text.bodyMedium),
                 ],
               ],
             ),
           ),
-          if (upNext.isNotEmpty) ...[
+          if (widget.upNext.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.all(AppSpacing.pageMargin),
               child: Text('Up next', style: text.titleLarge),
             ),
-            for (final item in upNext.where(
-              (v) => !v.isShort && v.id != video.id,
+            for (final item in widget.upNext.where(
+              (v) => !v.isShort && v.id != widget.video.id,
             ))
               ListTile(
                 leading: const Icon(Icons.play_circle_outline),
@@ -67,8 +72,8 @@ class VideoPlayerScreen extends StatelessWidget {
                   MaterialPageRoute<void>(
                     builder: (_) => VideoPlayerScreen(
                       video: item,
-                      repository: repository,
-                      upNext: upNext.where((v) => v.id != item.id).toList(),
+                      repository: widget.repository,
+                      upNext: widget.upNext.where((v) => v.id != item.id).toList(),
                     ),
                   ),
                 ),
