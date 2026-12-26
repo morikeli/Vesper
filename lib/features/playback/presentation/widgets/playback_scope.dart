@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/repositories/playback_repository.dart';
+import '../controllers/video_playback_coordinator.dart';
 import '../bloc/playback_bloc.dart';
 import '../bloc/playback_event.dart';
 import 'playback_view.dart';
@@ -10,11 +11,13 @@ class PlaybackScope extends StatelessWidget {
     super.key,
     required this.videoId,
     required this.repository,
+    required this.coordinator,
     this.isShort = false,
     this.onViewRecorded,
   });
   final String videoId;
   final PlaybackRepository repository;
+  final VideoPlaybackCoordinator coordinator;
   final bool isShort;
   final ValueChanged<int>? onViewRecorded;
 
@@ -27,6 +30,7 @@ class PlaybackScope extends StatelessWidget {
         videoId: videoId,
         isShort: isShort,
         repository: repository,
+        coordinator: coordinator,
         onViewRecorded: onViewRecorded,
       ),
     );

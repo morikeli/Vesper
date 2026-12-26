@@ -6,17 +6,20 @@ import 'package:vesper/shared/widgets/app_button.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../../shared/theme/app_colors.dart';
+import '../controllers/video_playback_coordinator.dart';
 
 /// Owns exactly one controller. Remove this widget when a short is inactive.
 class VesperVideoPlayer extends StatefulWidget {
   const VesperVideoPlayer({
     super.key,
     required this.url,
+    required this.coordinator,
     this.isShort = false,
     required this.onRetry,
     this.onFirstPlay,
   });
   final String url;
+  final VideoPlaybackCoordinator coordinator;
   final bool isShort;
   final VoidCallback onRetry;
   final VoidCallback? onFirstPlay;
@@ -123,6 +126,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         videoFormat: BetterPlayerVideoFormat.hls,
       ),
     );
+    widget.coordinator.attach(_controller);
   }
 
   @override
@@ -144,6 +148,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.coordinator.detach(_controller);
     WakelockPlus.disable();
     _controller.dispose(forceDispose: true);
     super.dispose();
