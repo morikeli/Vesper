@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vesper/features/playback/domain/repositories/playback_repository.dart';
 
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/loading/loading_widget.dart';
@@ -19,7 +20,9 @@ import '../widgets/shorts_video_card.dart';
 import '../widgets/video_feed_card.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.videoPlaybackRepo});
+
+  final PlaybackRepository videoPlaybackRepo;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
