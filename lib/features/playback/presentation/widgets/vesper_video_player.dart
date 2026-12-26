@@ -145,7 +145,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     WakelockPlus.disable();
-    _controller.dispose();
+    _controller.dispose(forceDispose: true);
     super.dispose();
   }
 
