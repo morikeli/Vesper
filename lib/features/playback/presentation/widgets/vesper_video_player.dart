@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
 
+import '../../../../shared/theme/app_colors.dart';
+
 /// Owns exactly one controller. Remove this widget when a short is inactive.
 class VesperVideoPlayer extends StatefulWidget {
   const VesperVideoPlayer({
@@ -50,6 +52,19 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         aspectRatio: widget.isShort ? 9 / 16 : 16 / 9,
         controlsConfiguration: BetterPlayerControlsConfiguration(
           showControls: !widget.isShort,
+          enableFullscreen: true,
+          enableMute: true,
+          enableProgressText: true,
+          enableProgressBar: true,
+          enableSkips: true,
+          enablePlaybackSpeed: true,
+          enableSubtitles: true,
+          progressBarPlayedColor: AppColors.brandCrimson,
+          progressBarHandleColor: AppColors.brandCrimson,
+          progressBarBufferedColor: Colors.white54,
+          progressBarBackgroundColor: Colors.white24,
+          controlBarColor: Colors.black54,
+          iconsColor: Colors.white,
         ),
         // React to playback lifecycle events emitted by BetterPlayer.
         eventListener: (event) {
