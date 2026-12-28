@@ -2,6 +2,7 @@ import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -17,12 +18,15 @@ class VesperVideoPlayer extends StatefulWidget {
     this.isShort = false,
     required this.onRetry,
     this.onFirstPlay,
+    this.showProgressBar = false,
   });
   final String url;
   final VideoPlaybackCoordinator coordinator;
   final bool isShort;
   final VoidCallback onRetry;
   final VoidCallback? onFirstPlay;
+  final bool showProgressBar;
+
   @override
   State<VesperVideoPlayer> createState() => _VesperVideoPlayerState();
 }
@@ -33,16 +37,79 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   bool _failed = false;
   bool _playing = false;
   bool _viewRecorded = false;
-  bool _disposing = false;
+  Duration _seekOffset = Duration.zero;
+  bool _seekForward = false;
+  int _seekFlash = 0;
+
+  IconData? _tapIcon;
+  int _tapFlash = 0;
+  bool _controllerCreated = false;
+
+  Future<void> _seek(bool forward) async {
+    // Read the current playback state before calculating a 10-second seek.
+    final value = _controller.videoPlayerController?.value;
+    final duration = value?.duration;
+    final position = value?.position;
+    if (duration == null || position == null || duration <= Duration.zero) {
+      return;
+    }
+    // Clamp the target position so seeking cannot go outside the video bounds.
+    final delta = Duration(seconds: forward ? 10 : -10);
+    final target = Duration(
+      milliseconds: (position + delta).inMilliseconds
+          .clamp(0, duration.inMilliseconds)
+          .toInt(),
+    );
+    // Track the latest visual flash so a newer action cancels an older reset.
+    final flash = ++_seekFlash;
+    ++_tapFlash;
+    setState(() {
+      _tapIcon = null;
+      _seekOffset = delta.abs();
+      _seekForward = forward;
+    });
+    await _controller.seekTo(target);
+    // Keep the seek indicator visible briefly, unless a newer seek replaces it.
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    if (mounted && flash == _seekFlash) {
+      setState(() => _seekOffset = Duration.zero);
+    }
+  }
+
+  Future<void> _togglePlayback() async {
+    // Capture the previous state and clear competing seek feedback before toggling.
+    final wasPlaying = _playing;
+    final flash = ++_tapFlash;
+    ++_seekFlash;
+    setState(() {
+      _seekOffset = Duration.zero;
+      _tapIcon = wasPlaying
+          ? CupertinoIcons.pause_circle_fill
+          : CupertinoIcons.play_circle_fill;
+    });
+    // Pause or play based on the state captured before the icon changed.
+    if (wasPlaying) {
+      await _controller.pause();
+    } else {
+      await _controller.play();
+    }
+    // Show the playback feedback briefly, replacing it only if no newer tap occurred.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (mounted && flash == _tapFlash) setState(() => _tapIcon = null);
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _create();
   }
 
   void _create() {
+    final screenSize = MediaQuery.sizeOf(context);
+
+    final aspectRatio = screenSize.height > 0
+        ? screenSize.width / screenSize.height
+        : 9 / 16;
     _controller = BetterPlayerController(
       BetterPlayerConfiguration(
         autoPlay: true,
@@ -57,13 +124,19 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         ],
         deviceOrientationsAfterFullScreen: const [DeviceOrientation.portraitUp],
         fit: widget.isShort ? BoxFit.cover : BoxFit.contain,
-        aspectRatio: widget.isShort ? 9 / 16 : 16 / 9,
+        aspectRatio: widget.isShort ? aspectRatio : 16 / 9,
+        placeholder: Container(
+          color: Colors.black,
+          alignment: Alignment.center,
+          child: const CupertinoActivityIndicator(color: AppColors.brandAmber),
+        ),
         controlsConfiguration: BetterPlayerControlsConfiguration(
           showControls: !widget.isShort,
           enableFullscreen: true,
           enableMute: true,
           enableProgressText: true,
-          enableProgressBar: true,
+          enableProgressBar: widget.showProgressBar,
+          enableProgressBarDrag: widget.showProgressBar,
           enableSkips: true,
           enablePlaybackSpeed: true,
           enableSubtitles: true,
@@ -81,6 +154,13 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           fullscreenDisableIcon: CupertinoIcons.fullscreen_exit,
           skipBackIcon: CupertinoIcons.gobackward_10,
           skipForwardIcon: CupertinoIcons.goforward_10,
+          loadingColor: AppColors.brandCrimson,
+          loadingWidget: const Center(
+            child: CupertinoActivityIndicator(
+              radius: 18,
+              color: AppColors.brandCrimson,
+            ),
+          ),
         ),
         // React to playback lifecycle events emitted by BetterPlayer.
         eventListener: (event) async {
@@ -127,7 +207,16 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         videoFormat: BetterPlayerVideoFormat.hls,
       ),
     );
-    widget.coordinator.attach(_controller);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!_controllerCreated) {
+      _controllerCreated = true;
+      _create();
+    }
   }
 
   @override
@@ -148,7 +237,6 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 
   @override
   void dispose() {
-    _disposing = true;
     WidgetsBinding.instance.removeObserver(this);
     widget.coordinator.detach(_controller);
     WakelockPlus.disable();
@@ -175,22 +263,217 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
       fit: StackFit.expand,
       children: [
         BetterPlayer(controller: _controller),
-        Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => _playing ? _controller.pause() : _controller.play(),
-            child: _playing
-                ? const SizedBox.expand()
-                : const Center(
-                    child: Icon(
-                      CupertinoIcons.play_circle_fill,
-                      color: AppColors.brandCrimson,
-                      size: 56,
-                    ),
-                  ),
+        const Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x66000000),
+                    Colors.transparent,
+                    Color(0x99000000),
+                  ],
+                  stops: [0, 0.45, 1],
+                ),
+              ),
+            ),
           ),
         ),
+        Positioned.fill(
+          child: Row(
+            children: [
+              Expanded(child: _gestureZone(false)),
+              Expanded(child: _gestureZone(true)),
+            ],
+          ),
+        ),
+        if (_tapIcon != null && _seekOffset == Duration.zero)
+          IgnorePointer(
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: const BoxDecoration(
+                  color: AppColors.darkSurface,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(_tapIcon, color: AppColors.brandCrimson, size: 60),
+              ),
+            ),
+          ),
+        if (_seekOffset != Duration.zero)
+          IgnorePointer(
+            child: Align(
+              alignment: _seekForward
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.darkSurface,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      _seekForward ? '+10s »' : '« -10s',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (widget.showProgressBar)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              left: false,
+              right: false,
+              child: _ShortProgress(controller: _controller),
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _gestureZone(bool forward) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: _togglePlayback,
+    onDoubleTap: () => _seek(forward),
+    child: const SizedBox.expand(),
+  );
+}
+
+/// Reads the existing player's position; never creates another controller.
+class _ShortProgress extends StatefulWidget {
+  const _ShortProgress({required this.controller});
+  final BetterPlayerController controller;
+  @override
+  State<_ShortProgress> createState() => _ShortProgressState();
+}
+
+class _ShortProgressState extends State<_ShortProgress> {
+  late final Ticker _ticker;
+  double _fraction = 0;
+  double? _dragFraction;
+  bool _seeking = false;
+  bool _hasDuration = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Ticker((_) => _update())..start();
+  }
+
+  void _update() {
+    if (_dragFraction != null || _seeking) return;
+    final value = widget.controller.videoPlayerController?.value;
+    final duration = value?.duration?.inMilliseconds ?? 0;
+    final position = value?.position.inMilliseconds ?? 0;
+    final next = duration > 0
+        ? (position / duration).clamp(0.0, 1.0).toDouble()
+        : 0.0;
+    final hasDuration = duration > 0;
+    if (hasDuration != _hasDuration ||
+        (next - _fraction).abs() >= 0.001 ||
+        (next == 0 && _fraction != 0)) {
+      setState(() {
+        _fraction = next;
+        _hasDuration = hasDuration;
+      });
+    }
+  }
+
+  Future<void> _finishSeek(double fraction) async {
+    final duration = widget.controller.videoPlayerController?.value.duration;
+    if (duration == null || duration <= Duration.zero) {
+      setState(() => _dragFraction = null);
+      return;
+    }
+    setState(() {
+      _fraction = fraction;
+      _dragFraction = null;
+      _seeking = true;
+    });
+    try {
+      await widget.controller.seekTo(
+        Duration(milliseconds: (duration.inMilliseconds * fraction).round()),
+      );
+    } finally {
+      if (mounted) setState(() => _seeking = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = widget.controller.videoPlayerController?.value.duration;
+
+    final enabled = duration != null && duration > Duration.zero && !_seeking;
+
+    return SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        trackHeight: 4,
+        padding: EdgeInsets.zero,
+
+        // Played portion
+        activeTrackColor: AppColors.brandCrimson,
+
+        // Unplayed portion
+        inactiveTrackColor: const Color(0xFFBDBDBD),
+
+        // Seek handle
+        thumbColor: AppColors.brandCrimson,
+
+        // Touch feedback
+        overlayColor: AppColors.brandCrimson.withValues(alpha: 0.20),
+
+        // Maintain visibility when seeking is disabled
+        disabledActiveTrackColor: AppColors.brandCrimson,
+        disabledInactiveTrackColor: const Color(0xFFBDBDBD),
+        disabledThumbColor: AppColors.brandCrimson,
+
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 6,
+          disabledThumbRadius: 6,
+        ),
+
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+
+        trackShape: const RoundedRectSliderTrackShape(),
+        trackGap: 0,
+      ),
+      child: Slider(
+        value: _dragFraction ?? _fraction,
+
+        onChangeStart: enabled
+            ? (value) {
+                setState(() => _dragFraction = value);
+              }
+            : null,
+
+        onChanged: enabled
+            ? (value) {
+                setState(() => _dragFraction = value);
+              }
+            : null,
+
+        onChangeEnd: enabled ? _finishSeek : null,
+      ),
     );
   }
 }

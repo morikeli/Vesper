@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vesper/features/home/data/models/video_model.dart';
+import 'package:vesper/shared/theme/app_colors.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../controllers/video_playback_coordinator.dart';
 import '../widgets/playback_scope.dart';
@@ -15,7 +16,6 @@ class ShortsPlayerScreen extends StatefulWidget {
   final List<VideoModel> videos;
   final PlaybackRepository repository;
   final int initialIndex;
-
   @override
   State<ShortsPlayerScreen> createState() => _ShortsPlayerScreenState();
 }
@@ -27,7 +27,9 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   @override
   void initState() {
     super.initState();
-    _active = widget.initialIndex;
+    _active = widget.videos.isEmpty
+        ? 0
+        : widget.initialIndex.clamp(0, widget.videos.length - 1).toInt();
     _pages = PageController(initialPage: _active);
   }
 
@@ -38,21 +40,23 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
     super.dispose();
   }
 
-  void _switchTo(int index) {
-    _coordinator.switchPlayer(
-      removePlayer: () {
-        if (mounted) setState(() => _active = -1);
-      },
-      showPlayer: () {
-        if (mounted) setState(() => _active = index);
-      },
+  void _move(int direction) {
+    final next = _active + direction;
+    if (next < 0 || next >= widget.videos.length) return;
+    _pages.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOutCubic,
     );
   }
 
+  void _unavailable() => ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('This action is not available yet.')),
+  );
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.darkSurface,
       body: widget.videos.isEmpty
           ? const Center(
               child: Text(
@@ -64,7 +68,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
               controller: _pages,
               scrollDirection: Axis.vertical,
               itemCount: widget.videos.length,
-              onPageChanged: _switchTo,
+              onPageChanged: (i) => setState(() => _active = i),
               itemBuilder: (context, index) {
                 final video = widget.videos[index];
                 return Stack(
@@ -78,31 +82,57 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                         coordinator: _coordinator,
                         isShort: true,
                       ),
+
                     Positioned(
-                      left: 16,
-                      right: 64,
-                      bottom: 0,
+                      top: 0,
+                      left: 0,
+                      right: 0,
                       child: SafeArea(
-                        top: false,
+                        bottom: false,
                         child: Padding(
-                          padding: const EdgeInsets.only(bottom: 20),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+                          child: Row(
                             children: [
-                              Text(
-                                video.creatorName,
-                                style: const TextStyle(
+                              IconButton(
+                                tooltip: 'Back',
+                                onPressed: () =>
+                                    Navigator.of(context).maybePop(),
+                                icon: const Icon(
+                                  Icons.arrow_back,
                                   color: Colors.white,
-                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              Text(
-                                video.title,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.darkSecondary,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: const Text(
+                                  'Shorts',
+                                  style: TextStyle(
+                                    color: Color(0xFF532200),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              _arrow(
+                                Icons.keyboard_arrow_up,
+                                'Previous short',
+                                index > 0 ? () => _move(-1) : null,
+                              ),
+                              const SizedBox(width: 8),
+                              _arrow(
+                                Icons.keyboard_arrow_down,
+                                'Next short',
+                                index < widget.videos.length - 1
+                                    ? () => _move(1)
+                                    : null,
                               ),
                             ],
                           ),
@@ -110,14 +140,118 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                       ),
                     ),
                     Positioned(
-                      top: 0,
-                      left: 0,
+                      left: 16,
+                      right: 16,
+                      bottom: 36,
                       child: SafeArea(
-                        child: IconButton(
-                          tooltip: 'Back',
-                          color: Colors.white,
-                          icon: const Icon(Icons.arrow_back),
-                          onPressed: () => Navigator.of(context).maybePop(),
+                        top: false,
+                        bottom: false,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppColors.darkContainerSurface,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 18,
+                                          backgroundColor:
+                                              AppColors.darkSurfaceVariant,
+                                          child: Text(
+                                            video.creatorName.isEmpty
+                                                ? '?'
+                                                : video.creatorName[0]
+                                                      .toUpperCase(),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            video.creatorName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: AppColors.darkOnSurface,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: _unavailable,
+                                          style: TextButton.styleFrom(
+                                            backgroundColor:
+                                                AppColors.darkPrimary,
+                                            foregroundColor: const Color(
+                                              0xFF680016,
+                                            ),
+                                            minimumSize: const Size(0, 30),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                            ),
+                                          ),
+                                          child: const Text('Follow'),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      video.title,
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: AppColors.darkOnSurface,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    if (video.description?.isNotEmpty ??
+                                        false) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        video.description!,
+                                        maxLines: 3,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: AppColors.darkOnSurfaceVariant,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _action(
+                                  Icons.favorite_border,
+                                  'Like',
+                                  count: '19.4K',
+                                ),
+                                _action(
+                                  Icons.chat_bubble_outline,
+                                  'Comments',
+                                  count: '312',
+                                ),
+                                _action(Icons.bookmark_border, 'Save'),
+                                _action(Icons.share_outlined, 'Share'),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -127,4 +261,41 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
             ),
     );
   }
+
+  Widget _arrow(IconData icon, String label, VoidCallback? onPressed) =>
+      IconButton(
+        tooltip: label,
+        onPressed: onPressed,
+        icon: Icon(icon),
+        color: AppColors.darkOnSurface,
+        style: IconButton.styleFrom(
+          backgroundColor: AppColors.darkSurface,
+          minimumSize: const Size(36, 36),
+        ),
+      );
+
+  Widget _action(IconData icon, String label, {String? count}) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: label,
+          onPressed: _unavailable,
+          icon: Icon(icon),
+          color: AppColors.darkOnSurface,
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.darkSurface,
+            shape: const CircleBorder(),
+            side: const BorderSide(color: AppColors.darkOutlineVariant),
+          ),
+        ),
+        if (count != null)
+          Text(
+            count,
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+      ],
+    ),
+  );
 }
