@@ -91,6 +91,13 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           fullscreenDisableIcon: CupertinoIcons.fullscreen_exit,
           skipBackIcon: CupertinoIcons.gobackward_10,
           skipForwardIcon: CupertinoIcons.goforward_10,
+          loadingColor: AppColors.brandCrimson,
+          loadingWidget: const Center(
+            child: CupertinoActivityIndicator(
+              radius: 18,
+              color: AppColors.brandCrimson,
+            ),
+          ),
         ),
         // React to playback lifecycle events emitted by BetterPlayer.
         eventListener: (event) async {
