@@ -41,12 +41,18 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
     super.dispose();
   }
 
-  void _move(int direction) {
+  Future<void> _move(int direction) async {
+    if (!_pages.hasClients) return;
+
     final next = _active + direction;
-    if (next < 0 || next >= widget.videos.length) return;
-    _pages.animateToPage(
+
+    if (next < 0 || next >= widget.videos.length) {
+      return;
+    }
+
+    await _pages.animateToPage(
       next,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 150),
       curve: Curves.easeInOutCubic,
     );
   }
@@ -70,6 +76,8 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
               scrollDirection: Axis.vertical,
               itemCount: widget.videos.length,
               onPageChanged: (i) => setState(() => _active = i),
+              pageSnapping: false, // disable to use own snapping behaviour
+              physics: ShortsScrollPhysics(),
               itemBuilder: (context, index) {
                 final video = widget.videos[index];
                 return Stack(
