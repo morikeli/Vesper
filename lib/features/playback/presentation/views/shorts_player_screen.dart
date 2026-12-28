@@ -112,4 +112,41 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
             ),
     );
   }
+
+  Widget _arrow(IconData icon, String label, VoidCallback? onPressed) =>
+      IconButton(
+        tooltip: label,
+        onPressed: onPressed,
+        icon: Icon(icon),
+        color: AppColors.darkOnSurface,
+        style: IconButton.styleFrom(
+          backgroundColor: AppColors.darkSurface,
+          minimumSize: const Size(36, 36),
+        ),
+      );
+
+  Widget _action(IconData icon, String label, {String? count}) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: label,
+          onPressed: _unavailable,
+          icon: Icon(icon),
+          color: AppColors.darkOnSurface,
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.darkSurface,
+            shape: const CircleBorder(),
+            side: const BorderSide(color: AppColors.darkOutlineVariant),
+          ),
+        ),
+        if (count != null)
+          Text(
+            count,
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+      ],
+    ),
+  );
 }
