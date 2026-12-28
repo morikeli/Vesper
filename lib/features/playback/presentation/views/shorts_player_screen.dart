@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_colors.dart';
 import '../../domain/repositories/playback_repository.dart';
+import '../controllers/video_playback_coordinator.dart';
+import '../physics/shorts_scroll_physics.dart';
 import '../widgets/playback_scope.dart';
 
 /// [videos] must contain shorts only. The initial index is relative to that list.
@@ -22,6 +24,7 @@ class ShortsPlayerScreen extends StatefulWidget {
 class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   late final PageController _pages;
   late int _active;
+  final _coordinator = VideoPlaybackCoordinator();
   @override
   void initState() {
     super.initState();
@@ -33,16 +36,23 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
 
   @override
   void dispose() {
+    _coordinator.dispose();
     _pages.dispose();
     super.dispose();
   }
 
-  void _move(int direction) {
+  Future<void> _move(int direction) async {
+    if (!_pages.hasClients) return;
+
     final next = _active + direction;
-    if (next < 0 || next >= widget.videos.length) return;
-    _pages.animateToPage(
+
+    if (next < 0 || next >= widget.videos.length) {
+      return;
+    }
+
+    await _pages.animateToPage(
       next,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 150),
       curve: Curves.easeInOutCubic,
     );
   }
@@ -66,6 +76,8 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
               scrollDirection: Axis.vertical,
               itemCount: widget.videos.length,
               onPageChanged: (i) => setState(() => _active = i),
+              pageSnapping: false, // disable to use own snapping behaviour
+              physics: ShortsScrollPhysics(),
               itemBuilder: (context, index) {
                 final video = widget.videos[index];
                 return Stack(
@@ -76,6 +88,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                         key: ValueKey(video.id),
                         videoId: video.id,
                         repository: widget.repository,
+                        coordinator: _coordinator,
                         isShort: true,
                       ),
 

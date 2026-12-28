@@ -4,6 +4,7 @@ import 'package:vesper/shared/widgets/app_button.dart';
 import 'package:vesper/shared/widgets/loading/app_skeletonizer.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../bloc/playback_bloc.dart';
+import '../controllers/video_playback_coordinator.dart';
 import '../bloc/playback_event.dart';
 import '../bloc/playback_state.dart';
 import 'vesper_video_player.dart';
@@ -13,12 +14,14 @@ class PlaybackView extends StatelessWidget {
     super.key,
     required this.videoId,
     required this.repository,
+    required this.coordinator,
     this.isShort = false,
     this.onViewRecorded,
   });
   final String videoId;
   final bool isShort;
   final PlaybackRepository repository;
+  final VideoPlaybackCoordinator coordinator;
   final ValueChanged<int>? onViewRecorded;
 
   Future<void> _updateViewCount() async {
@@ -41,6 +44,7 @@ class PlaybackView extends StatelessWidget {
           return VesperVideoPlayer(
             key: ValueKey(state.playback.url),
             url: state.playback.url,
+            coordinator: coordinator,
             isShort: isShort,
             onRetry: retry,
             onFirstPlay: _updateViewCount,
