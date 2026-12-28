@@ -87,3 +87,7 @@ final class LogoutFailure extends AuthState {
   @override
   List<Object?> get props => [message];
 }
+
+final class SessionRestoring extends AuthState {
+  const SessionRestoring();
+}

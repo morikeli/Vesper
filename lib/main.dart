@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:vesper/features/auth/presentation/bloc/auth_event.dart';
 import 'package:vesper/features/home/data/datasources/home_remote_datasource.dart';
 import 'package:vesper/features/home/data/repositories/home_repository_impl.dart';
 import 'package:vesper/features/playback/data/datasources/playback_remote_datasource.dart';
@@ -33,7 +34,8 @@ void main() async {
   );
 
   // Initialize auth bloc
-  final authBloc = AuthBloc(authRepository: authRepository);
+  final authBloc = AuthBloc(authRepository: authRepository)
+    ..add(SessionRestoreRequested());
 
   // Home
   final homeDataSource = HomeRemoteDataSource(apiClient);

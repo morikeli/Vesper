@@ -53,3 +53,7 @@ final class LogoutRequested extends AuthEvent {
 final class RefreshTokenRequested extends AuthEvent {
   const RefreshTokenRequested();
 }
+
+final class SessionRestoreRequested extends AuthEvent {
+  const SessionRestoreRequested();
+}
