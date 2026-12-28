@@ -26,7 +26,9 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   @override
   void initState() {
     super.initState();
-    _active = widget.initialIndex;
+    _active = widget.videos.isEmpty
+        ? 0
+        : widget.initialIndex.clamp(0, widget.videos.length - 1).toInt();
     _pages = PageController(initialPage: _active);
   }
 
