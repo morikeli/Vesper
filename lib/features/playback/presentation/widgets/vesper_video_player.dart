@@ -99,7 +99,6 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _create();
   }
 
   void _create() {
@@ -205,6 +204,16 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         videoFormat: BetterPlayerVideoFormat.hls,
       ),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!_controllerCreated) {
+      _controllerCreated = true;
+      _create();
+    }
   }
 
   @override
