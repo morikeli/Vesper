@@ -67,7 +67,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           enableSkips: true,
           enablePlaybackSpeed: true,
           enableSubtitles: true,
-          progressBarPlayedColor: AppColors.brandAmber,
+          progressBarPlayedColor: AppColors.brandCrimson,
           progressBarHandleColor: AppColors.brandCrimson,
           progressBarBufferedColor: Colors.white54,
           progressBarBackgroundColor: Colors.white24,
