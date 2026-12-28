@@ -42,6 +42,11 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   }
 
   void _create() {
+    final screenSize = MediaQuery.sizeOf(context);
+
+    final aspectRatio = screenSize.height > 0
+        ? screenSize.width / screenSize.height
+        : 9 / 16;
     _controller = BetterPlayerController(
       BetterPlayerConfiguration(
         autoPlay: true,
@@ -56,7 +61,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         ],
         deviceOrientationsAfterFullScreen: const [DeviceOrientation.portraitUp],
         fit: widget.isShort ? BoxFit.cover : BoxFit.contain,
-        aspectRatio: widget.isShort ? 9 / 16 : 16 / 9,
+        aspectRatio: widget.isShort ? aspectRatio : 16 / 9,
         controlsConfiguration: BetterPlayerControlsConfiguration(
           showControls: !widget.isShort,
           enableFullscreen: true,
