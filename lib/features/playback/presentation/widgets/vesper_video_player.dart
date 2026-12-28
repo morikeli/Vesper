@@ -264,6 +264,13 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
       ],
     );
   }
+
+  Widget _gestureZone(bool forward) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: _togglePlayback,
+    onDoubleTap: () => _seek(forward),
+    child: const SizedBox.expand(),
+  );
 }
 
 /// Reads the existing player's position; never creates another controller.
