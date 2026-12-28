@@ -73,6 +73,28 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     }
   }
 
+  Future<void> _togglePlayback() async {
+    // Capture the previous state and clear competing seek feedback before toggling.
+    final wasPlaying = _playing;
+    final flash = ++_tapFlash;
+    ++_seekFlash;
+    setState(() {
+      _seekOffset = Duration.zero;
+      _tapIcon = wasPlaying
+          ? CupertinoIcons.pause_circle_fill
+          : CupertinoIcons.play_circle_fill;
+    });
+    // Pause or play based on the state captured before the icon changed.
+    if (wasPlaying) {
+      await _controller.pause();
+    } else {
+      await _controller.play();
+    }
+    // Show the playback feedback briefly, replacing it only if no newer tap occurred.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (mounted && flash == _tapFlash) setState(() => _tapIcon = null);
+  }
+
   @override
   void initState() {
     super.initState();
