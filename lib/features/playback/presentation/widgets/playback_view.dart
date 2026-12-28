@@ -24,7 +24,7 @@ class PlaybackView extends StatelessWidget {
   Future<void> _updateViewCount() async {
     try {
       final result = await repository.updateViewCount(videoId);
-  
+
       onViewRecorded?.call(result.viewCount);
     } catch (error) {
       debugPrint('Failed to record video view: $error');
