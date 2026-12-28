@@ -2,6 +2,7 @@ import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -223,6 +224,131 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Reads the existing player's position; never creates another controller.
+class _ShortProgress extends StatefulWidget {
+  const _ShortProgress({required this.controller});
+  final BetterPlayerController controller;
+  @override
+  State<_ShortProgress> createState() => _ShortProgressState();
+}
+
+class _ShortProgressState extends State<_ShortProgress> {
+  late final Ticker _ticker;
+  double _fraction = 0;
+  double? _dragFraction;
+  bool _seeking = false;
+  bool _hasDuration = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Ticker((_) => _update())..start();
+  }
+
+  void _update() {
+    if (_dragFraction != null || _seeking) return;
+    final value = widget.controller.videoPlayerController?.value;
+    final duration = value?.duration?.inMilliseconds ?? 0;
+    final position = value?.position.inMilliseconds ?? 0;
+    final next = duration > 0
+        ? (position / duration).clamp(0.0, 1.0).toDouble()
+        : 0.0;
+    final hasDuration = duration > 0;
+    if (hasDuration != _hasDuration ||
+        (next - _fraction).abs() >= 0.001 ||
+        (next == 0 && _fraction != 0)) {
+      setState(() {
+        _fraction = next;
+        _hasDuration = hasDuration;
+      });
+    }
+  }
+
+  Future<void> _finishSeek(double fraction) async {
+    final duration = widget.controller.videoPlayerController?.value.duration;
+    if (duration == null || duration <= Duration.zero) {
+      setState(() => _dragFraction = null);
+      return;
+    }
+    setState(() {
+      _fraction = fraction;
+      _dragFraction = null;
+      _seeking = true;
+    });
+    try {
+      await widget.controller.seekTo(
+        Duration(milliseconds: (duration.inMilliseconds * fraction).round()),
+      );
+    } finally {
+      if (mounted) setState(() => _seeking = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = widget.controller.videoPlayerController?.value.duration;
+
+    final enabled = duration != null && duration > Duration.zero && !_seeking;
+
+    return SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        trackHeight: 4,
+        padding: EdgeInsets.zero,
+
+        // Played portion
+        activeTrackColor: AppColors.brandCrimson,
+
+        // Unplayed portion
+        inactiveTrackColor: const Color(0xFFBDBDBD),
+
+        // Seek handle
+        thumbColor: AppColors.brandCrimson,
+
+        // Touch feedback
+        overlayColor: AppColors.brandCrimson.withValues(alpha: 0.20),
+
+        // Maintain visibility when seeking is disabled
+        disabledActiveTrackColor: AppColors.brandCrimson,
+        disabledInactiveTrackColor: const Color(0xFFBDBDBD),
+        disabledThumbColor: AppColors.brandCrimson,
+
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 6,
+          disabledThumbRadius: 6,
+        ),
+
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+
+        trackShape: const RoundedRectSliderTrackShape(),
+        trackGap: 0,
+      ),
+      child: Slider(
+        value: _dragFraction ?? _fraction,
+
+        onChangeStart: enabled
+            ? (value) {
+                setState(() => _dragFraction = value);
+              }
+            : null,
+
+        onChanged: enabled
+            ? (value) {
+                setState(() => _dragFraction = value);
+              }
+            : null,
+
+        onChangeEnd: enabled ? _finishSeek : null,
+      ),
     );
   }
 }
