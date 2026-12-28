@@ -62,6 +62,11 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         deviceOrientationsAfterFullScreen: const [DeviceOrientation.portraitUp],
         fit: widget.isShort ? BoxFit.cover : BoxFit.contain,
         aspectRatio: widget.isShort ? aspectRatio : 16 / 9,
+        placeholder: Container(
+          color: Colors.black,
+          alignment: Alignment.center,
+          child: const CupertinoActivityIndicator(color: AppColors.brandAmber),
+        ),
         controlsConfiguration: BetterPlayerControlsConfiguration(
           showControls: !widget.isShort,
           enableFullscreen: true,
