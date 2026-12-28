@@ -44,6 +44,7 @@ class PlaybackView extends StatelessWidget {
             isShort: isShort,
             onRetry: retry,
             onFirstPlay: _updateViewCount,
+            showProgressBar: true,
           );
         }
         if (state is PlaybackFailure) {
