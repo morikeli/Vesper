@@ -66,7 +66,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
               controller: _pages,
               scrollDirection: Axis.vertical,
               itemCount: widget.videos.length,
-              onPageChanged: (index) => setState(() => _active = index),
+              onPageChanged: (i) => setState(() => _active = i),
               itemBuilder: (context, index) {
                 final video = widget.videos[index];
                 return Stack(
