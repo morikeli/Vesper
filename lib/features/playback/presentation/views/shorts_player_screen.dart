@@ -3,6 +3,7 @@ import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_colors.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../controllers/video_playback_coordinator.dart';
+import '../physics/shorts_scroll_physics.dart';
 import '../widgets/playback_scope.dart';
 
 /// [videos] must contain shorts only. The initial index is relative to that list.
