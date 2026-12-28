@@ -34,6 +34,44 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   bool _failed = false;
   bool _playing = false;
   bool _viewRecorded = false;
+  Duration _seekOffset = Duration.zero;
+  bool _seekForward = false;
+  int _seekFlash = 0;
+
+  IconData? _tapIcon;
+  int _tapFlash = 0;
+  bool _controllerCreated = false;
+
+  Future<void> _seek(bool forward) async {
+    // Read the current playback state before calculating a 10-second seek.
+    final value = _controller.videoPlayerController?.value;
+    final duration = value?.duration;
+    final position = value?.position;
+    if (duration == null || position == null || duration <= Duration.zero) {
+      return;
+    }
+    // Clamp the target position so seeking cannot go outside the video bounds.
+    final delta = Duration(seconds: forward ? 10 : -10);
+    final target = Duration(
+      milliseconds: (position + delta).inMilliseconds
+          .clamp(0, duration.inMilliseconds)
+          .toInt(),
+    );
+    // Track the latest visual flash so a newer action cancels an older reset.
+    final flash = ++_seekFlash;
+    ++_tapFlash;
+    setState(() {
+      _tapIcon = null;
+      _seekOffset = delta.abs();
+      _seekForward = forward;
+    });
+    await _controller.seekTo(target);
+    // Keep the seek indicator visible briefly, unless a newer seek replaces it.
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    if (mounted && flash == _seekFlash) {
+      setState(() => _seekOffset = Duration.zero);
+    }
+  }
 
   @override
   void initState() {
