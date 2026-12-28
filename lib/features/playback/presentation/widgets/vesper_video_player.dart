@@ -269,20 +269,65 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           ),
         ),
         Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => _playing ? _controller.pause() : _controller.play(),
-            child: _playing
-                ? const SizedBox.expand()
-                : const Center(
-                    child: Icon(
-                      CupertinoIcons.play_circle_fill,
-                      color: AppColors.brandCrimson,
-                      size: 56,
-                    ),
-                  ),
+          child: Row(
+            children: [
+              Expanded(child: _gestureZone(false)),
+              Expanded(child: _gestureZone(true)),
+            ],
           ),
         ),
+        if (_tapIcon != null && _seekOffset == Duration.zero)
+          IgnorePointer(
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: const BoxDecoration(
+                  color: AppColors.darkSurface,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(_tapIcon, color: AppColors.brandCrimson, size: 60),
+              ),
+            ),
+          ),
+        if (_seekOffset != Duration.zero)
+          IgnorePointer(
+            child: Align(
+              alignment: _seekForward
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.darkSurface,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      _seekForward ? '+10s »' : '« -10s',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (widget.showProgressBar)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              left: false,
+              right: false,
+              child: _ShortProgress(controller: _controller),
+            ),
+          ),
       ],
     );
   }
