@@ -38,6 +38,19 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
     super.dispose();
   }
 
+  void _move(int direction) {
+    final next = _active + direction;
+    if (next < 0 || next >= widget.videos.length) return;
+    _pages.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  void _unavailable() => ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('This action is not available yet.')),
+  );
   @override
   Widget build(BuildContext context) {
     return Scaffold(
