@@ -15,11 +15,14 @@ class VesperVideoPlayer extends StatefulWidget {
     this.isShort = false,
     required this.onRetry,
     this.onFirstPlay,
+    this.showProgressBar = false,
   });
   final String url;
   final bool isShort;
   final VoidCallback onRetry;
   final VoidCallback? onFirstPlay;
+  final bool showProgressBar;
+
   @override
   State<VesperVideoPlayer> createState() => _VesperVideoPlayerState();
 }
@@ -59,7 +62,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           enableFullscreen: true,
           enableMute: true,
           enableProgressText: true,
-          enableProgressBar: true,
+          enableProgressBar: widget.showProgressBar,
+          enableProgressBarDrag: widget.showProgressBar,
           enableSkips: true,
           enablePlaybackSpeed: true,
           enableSubtitles: true,
