@@ -15,7 +15,6 @@ class ShortsPlayerScreen extends StatefulWidget {
   final List<VideoModel> videos;
   final PlaybackRepository repository;
   final int initialIndex;
-
   @override
   State<ShortsPlayerScreen> createState() => _ShortsPlayerScreenState();
 }
@@ -54,7 +53,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.darkSurface,
       body: widget.videos.isEmpty
           ? const Center(
               child: Text(
