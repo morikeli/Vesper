@@ -6,6 +6,7 @@ import '../../domain/repositories/playback_repository.dart';
 import '../controllers/video_playback_coordinator.dart';
 import '../physics/shorts_scroll_physics.dart';
 import '../widgets/playback_scope.dart';
+import '../widgets/vesper_video_player.dart';
 
 /// [videos] must contain shorts only. The initial index is relative to that list.
 class ShortsPlayerScreen extends StatefulWidget {
@@ -26,6 +27,8 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   late final PageController _pages;
   late int _active;
   final _coordinator = VideoPlaybackCoordinator();
+  PipControls? _pipControls;
+
   @override
   void initState() {
     super.initState();
