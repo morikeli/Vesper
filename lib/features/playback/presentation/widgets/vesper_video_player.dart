@@ -72,7 +72,36 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 
   IconData? _tapIcon;
   int _tapFlash = 0;
-  bool _controllerCreated = false;
+
+  Future<void> _enterPictureInPicture() async {
+    if (!_pipSupported || _pipActive || _enteringPip) {
+      return;
+    }
+
+    // Ensure PiP only starts when the video is confirmed to be initialized.
+    if (_controller.isVideoInitialized() != true) {
+      return;
+    }
+
+    setState(() => _enteringPip = true);
+
+    try {
+      await _controller.enablePictureInPicture(_playerKey);
+    } catch (error) {
+      debugPrint('Could not enter PiP: $error');
+
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(content: Text('Picture-in-picture is unavailable.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _enteringPip = false);
+        _notifyPipControlsChanged();
+      }
+    }
+  }
 
   Future<void> _seek(bool forward) async {
     // Read the current playback state before calculating a 10-second seek.
