@@ -73,19 +73,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             aspectRatio: 16 / 9,
             child: ColoredBox(
               color: Colors.black,
-              child: _showPlayer ? PlaybackScope(
-                key: ValueKey(_current.id),
-                videoId: _current.id,
-                coordinator: _coordinator,
-                repository: widget.repository,
-                onViewRecorded: (count) {
-                  if (!mounted || _current.id != videoId) return;
+              child: _showPlayer
+                  ? PlaybackScope(
+                      key: ValueKey(_current.id),
+                      videoId: _current.id,
+                      coordinator: _coordinator,
+                      repository: widget.repository,
+                      onViewRecorded: (count) {
+                        if (!mounted || _current.id != videoId) return;
 
-                  setState(() {
-                    _viewCount = count;
-                  });
-                },
-              ) : const SizedBox.expand(),
+                        setState(() {
+                          _viewCount = count;
+                        });
+                      },
+                    )
+                  : const SizedBox.expand(),
             ),
           ),
           Padding(
@@ -114,10 +116,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             for (final item in widget.upNext.where(
               (v) => !v.isShort && v.id != _current.id,
             ))
-              UpNextVideoCard(
-                video: item,
-                onTap: () => _openNext(item),
-              ),
+              UpNextVideoCard(video: item, onTap: () => _openNext(item)),
           ],
         ],
       ),

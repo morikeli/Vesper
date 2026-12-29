@@ -35,9 +35,7 @@ class _PasswordFieldState extends State<PasswordField> {
       hintText: widget.hintText,
       obscureText: _obscure,
       textInputAction: widget.textInputAction,
-      autofillHints: const [
-        AutofillHints.password,
-      ],
+      autofillHints: const [AutofillHints.password],
       validator: widget.validator,
       helperText: widget.helperText,
       prefixIcon: Icons.lock_outline,

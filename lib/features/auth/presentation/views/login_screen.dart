@@ -64,11 +64,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     context.read<AuthBloc>().add(
-          LoginRequested(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          ),
-        );
+      LoginRequested(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      ),
+    );
   }
 
   Widget _buildForm(BuildContext context) {
@@ -226,9 +226,7 @@ class _AuthDivider extends StatelessWidget {
       children: [
         Expanded(child: Divider(color: colors.outlineVariant)),
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Text(
             'OR CONTINUE WITH',
             style: textTheme.labelSmall?.copyWith(
