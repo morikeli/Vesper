@@ -254,44 +254,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           subtitlesIcon: AppIcons.videoSubtitlesIcon,
           audioTracksIcon: AppIcons.videoAudioTrackIcon,
         ),
-        // React to playback lifecycle events emitted by BetterPlayer.
-        eventListener: (event) async {
-          // Shorts track play/pause state in the UI so overlays/controls stay in sync;
-          // guard with `mounted` to avoid setState after dispose.
-          if (widget.isShort &&
-              mounted &&
-              (event.betterPlayerEventType == BetterPlayerEventType.play ||
-                  event.betterPlayerEventType == BetterPlayerEventType.pause)) {
-            setState(
-              () => _playing =
-                  event.betterPlayerEventType == BetterPlayerEventType.play,
-            );
-          }
-
-          // Mark the player as failed on playback errors if the widget is still active.
-          if (event.betterPlayerEventType == BetterPlayerEventType.exception &&
-              mounted) {
-            setState(() => _failed = true);
-          }
-
-          // Record a view once on the very first play event
-          if (event.betterPlayerEventType == BetterPlayerEventType.play &&
-              !_viewRecorded) {
-            _viewRecorded = true;
-            widget.onFirstPlay?.call();
-          }
-
-          // Keep the screen awake while playback is actively running.
-          if (event.betterPlayerEventType == BetterPlayerEventType.play) {
-            await WakelockPlus.enable();
-          }
-
-          // Release the wake lock when playback pauses or finishes so the screen can dim/lock normally.
-          if (event.betterPlayerEventType == BetterPlayerEventType.pause ||
-              event.betterPlayerEventType == BetterPlayerEventType.finished) {
-            await WakelockPlus.disable();
-          }
-        },
+        eventListener: _onPlayerEvent,
       ),
       betterPlayerDataSource: BetterPlayerDataSource(
         BetterPlayerDataSourceType.network,
@@ -299,6 +262,66 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         videoFormat: BetterPlayerVideoFormat.hls,
       ),
     );
+  }
+
+  // Player events
+  Future<void> _onPlayerEvent(BetterPlayerEvent event) async {
+    if (!mounted) return;
+
+    final type = event.betterPlayerEventType;
+
+    if (type == BetterPlayerEventType.initialized) {
+      unawaited(_checkPipSupport());
+    }
+
+    // Track entering PiP.
+    if (type == BetterPlayerEventType.pipStart) {
+      setState(() {
+        _pipActive = true;
+        _enteringPip = false;
+      });
+      _notifyPipControlsChanged();
+    }
+
+    // Track leaving PiP.
+    if (type == BetterPlayerEventType.pipStop) {
+      setState(() {
+        _pipActive = false;
+        _enteringPip = false;
+      });
+      _notifyPipControlsChanged();
+    }
+
+    // Keep Shorts playback state synchronized.
+    if (widget.isShort &&
+        (type == BetterPlayerEventType.play ||
+            type == BetterPlayerEventType.pause)) {
+      setState(() {
+        _playing = type == BetterPlayerEventType.play;
+      });
+    }
+
+    // Handle playback errors.
+    if (type == BetterPlayerEventType.exception) {
+      setState(() => _failed = true);
+    }
+
+    // Record a view only on the first play.
+    if (type == BetterPlayerEventType.play && !_viewRecorded) {
+      _viewRecorded = true;
+      widget.onFirstPlay?.call();
+    }
+
+    // Keep the screen awake during playback.
+    if (type == BetterPlayerEventType.play) {
+      await WakelockPlus.enable();
+    }
+
+    // Release the wake lock when playback stops.
+    if (type == BetterPlayerEventType.pause ||
+        type == BetterPlayerEventType.finished) {
+      await WakelockPlus.disable();
+    }
   }
 
   @override
