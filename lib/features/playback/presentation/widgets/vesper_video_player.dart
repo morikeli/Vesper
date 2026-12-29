@@ -12,7 +12,24 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../controllers/video_playback_coordinator.dart';
 
-/// Owns exactly one controller. Remove this widget when a short is inactive.
+// Expose only the information and action the parent needs.
+// Do not expose the Better player controller
+class PipControls {
+  const PipControls({
+    required this.isSupported,
+    required this.isActive,
+    required this.isEntering,
+    required this.onPressed,
+  });
+
+  final bool isSupported;
+  final bool isActive;
+  final bool isEntering;
+  final Future<void> Function() onPressed;
+}
+
+/// Owns exactly one controller.
+/// Remove this widget when a short is inactive.
 class VesperVideoPlayer extends StatefulWidget {
   const VesperVideoPlayer({
     super.key,
