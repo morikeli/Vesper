@@ -84,6 +84,19 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     );
   }
 
+  // Picture-in-Picture
+  Future<void> _checkPipSupport() async {
+    try {
+      final supported = await _controller.isPictureInPictureSupported();
+      if (!mounted) return;
+      setState(() => _pipSupported = supported);
+      _notifyPipControlsChanged();
+    } catch (error, stackTrace) {
+      debugPrint('PiP support check failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
   Future<void> _enterPictureInPicture() async {
     if (!_pipSupported || _pipActive || _enteringPip) {
       return;
