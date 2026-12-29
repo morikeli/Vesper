@@ -41,6 +41,7 @@ class VesperVideoPlayer extends StatefulWidget {
     this.showProgressBar = false,
     this.onPipControlsChanged,
   });
+
   final String url;
   final VideoPlaybackCoordinator coordinator;
   final bool isShort;
@@ -476,7 +477,9 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 /// Reads the existing player's position; never creates another controller.
 class _ShortProgress extends StatefulWidget {
   const _ShortProgress({required this.controller});
+
   final BetterPlayerController controller;
+
   @override
   State<_ShortProgress> createState() => _ShortProgressState();
 }
@@ -529,7 +532,9 @@ class _ShortProgressState extends State<_ShortProgress> {
         Duration(milliseconds: (duration.inMilliseconds * fraction).round()),
       );
     } finally {
-      if (mounted) setState(() => _seeking = false);
+      if (mounted) {
+        setState(() => _seeking = false);
+      }
     }
   }
 
