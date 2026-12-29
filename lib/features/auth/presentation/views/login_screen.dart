@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vesper/core/constants/app_icons.dart';
 
 import '../../../../core/utils/app_toast.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -82,12 +83,12 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             AppTextField(
               controller: _emailController,
+              prefixIcon: AppIcons.emailIcon,
               label: 'Email or phone',
               hintText: 'maya@vesper.film',
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.username],
-              prefixIcon: Icons.mail_outline,
               validator: _required,
             ),
 
@@ -117,6 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
             PasswordField(
               controller: _passwordController,
+              prefixIcon: AppIcons.passwordIcon,
               label: '',
               hintText: 'Enter your password',
               textInputAction: TextInputAction.done,
@@ -157,7 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: AppButton(
             label: 'Apple',
             variant: AppButtonVariant.secondary,
-            leading: const Icon(Icons.apple),
+            leading: const Icon(AppIcons.appleLogo),
             onPressed: widget.onAppleSignIn,
           ),
         ),

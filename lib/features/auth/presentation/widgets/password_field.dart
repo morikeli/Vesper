@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 
 class PasswordField extends StatefulWidget {
@@ -50,8 +51,8 @@ class _PasswordFieldState extends State<PasswordField> {
         },
         icon: Icon(
           _obscure
-              ? Icons.visibility_outlined
-              : Icons.visibility_off_outlined,
+              ? AppIcons.togglePasswordOnIcon
+              : AppIcons.togglePasswordOffIcon,
         ),
       ),
     );

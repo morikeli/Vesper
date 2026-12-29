@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_icons.dart';
+
 class HomeBottomNavigation extends StatelessWidget {
   const HomeBottomNavigation({
     super.key,
@@ -17,22 +19,23 @@ class HomeBottomNavigation extends StatelessWidget {
       onDestinationSelected: onChanged,
       destinations: const [
         NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
+          icon: Icon(AppIcons.homeIcon),
+          selectedIcon: Icon(AppIcons.homeIconFill),
           label: 'Home',
         ),
         NavigationDestination(
-          icon: Icon(Icons.video_library_outlined),
-          selectedIcon: Icon(Icons.video_library),
+          icon: Icon(AppIcons.shortVideosIcon),
+          selectedIcon: Icon(AppIcons.shortVideosIconFill),
           label: 'Shorts',
         ),
         NavigationDestination(
-          icon: Icon(Icons.add_circle_outline),
+          icon: Icon(AppIcons.uploadIcon),
+          selectedIcon: Icon(AppIcons.uploadIconFill),
           label: 'Upload',
         ),
         NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
+          icon: Icon(AppIcons.userProfileIcon),
+          selectedIcon: Icon(AppIcons.userProfileIconFill),
           label: 'Profile',
         ),
       ],

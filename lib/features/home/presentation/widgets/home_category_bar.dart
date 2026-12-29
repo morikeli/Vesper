@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_spacing.dart';
 
 class HomeCategoryBar extends StatelessWidget {
@@ -16,18 +17,18 @@ class HomeCategoryBar extends StatelessWidget {
   static const categories = [
     (
       label: 'All',
-      icon: CupertinoIcons.grid_circle,
-      selectedIcon: CupertinoIcons.grid_circle_fill,
+      icon: AppIcons.allVideosIcon,
+      selectedIcon: AppIcons.allVideosIconFill,
     ),
     (
       label: 'Shorts',
-      icon: CupertinoIcons.bolt,
-      selectedIcon: CupertinoIcons.bolt_fill,
+      icon: AppIcons.shortVideosIcon,
+      selectedIcon: AppIcons.shortVideosIconFill,
     ),
     (
       label: 'Long-form',
-      icon: CupertinoIcons.play_rectangle,
-      selectedIcon: CupertinoIcons.play_rectangle_fill,
+      icon: AppIcons.longVideosIcon,
+      selectedIcon: AppIcons.longVideosIconFill,
     ),
   ];
 
