@@ -161,6 +161,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     }
   }
 
+  // play and pause
   Future<void> _togglePlayback() async {
     // Capture the previous state and clear competing seek feedback before toggling.
     final wasPlaying = _playing;
@@ -183,6 +184,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     if (mounted && flash == _tapFlash) setState(() => _tapIcon = null);
   }
 
+  // initialize player
   @override
   void initState() {
     super.initState();
@@ -217,6 +219,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         ),
         controlsConfiguration: BetterPlayerControlsConfiguration(
           showControls: !widget.isShort,
+          enablePip: !widget.isShort,
           enableFullscreen: true,
           enableMute: true,
           enableProgressText: true,
@@ -225,10 +228,12 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           enableSkips: true,
           enablePlaybackSpeed: true,
           enableSubtitles: true,
+          // Progress bar.
           progressBarPlayedColor: AppColors.brandCrimson,
           progressBarHandleColor: AppColors.brandCrimson,
           progressBarBufferedColor: Colors.white54,
           progressBarBackgroundColor: Colors.white24,
+          // Video player controls
           controlBarColor: Colors.black54,
           iconsColor: AppColors.brandCrimson,
           playIcon: AppIcons.playVideoIcon,
@@ -239,6 +244,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           fullscreenDisableIcon: AppIcons.fullscreenDisableIcon,
           skipBackIcon: AppIcons.rewindVideoIcon,
           skipForwardIcon: AppIcons.fastForwardVideoIcon,
+          // loading indicator
           loadingColor: AppColors.brandCrimson,
           loadingWidget: const Center(
             child: CupertinoActivityIndicator(
@@ -246,6 +252,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               color: AppColors.brandCrimson,
             ),
           ),
+          // Themed modal overflow
           overflowMenuIconsColor: Theme.of(context).colorScheme.onSurface,
           overflowModalColor: Theme.of(context).colorScheme.surface,
           overflowModalTextColor: Theme.of(context).colorScheme.onSurface,
@@ -365,6 +372,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     super.dispose();
   }
 
+  // Player UI
   @override
   Widget build(BuildContext context) {
     if (_failed) {
@@ -379,11 +387,12 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         ),
       );
     }
-    if (!widget.isShort) return BetterPlayer(controller: _controller);
+    // Shorts use custom playback controls.
     return Stack(
       fit: StackFit.expand,
       children: [
         BetterPlayer(controller: _controller),
+        // Gradient overlay.
         const Positioned.fill(
           child: IgnorePointer(
             child: DecoratedBox(
@@ -402,6 +411,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
             ),
           ),
         ),
+
+        // Tap and double-tap gesture zones.
         Positioned.fill(
           child: Row(
             children: [
@@ -410,6 +421,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
             ],
           ),
         ),
+
+        // Play/pause feedback.
         if (_tapIcon != null && _seekOffset == Duration.zero)
           IgnorePointer(
             child: Center(
@@ -423,6 +436,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               ),
             ),
           ),
+
+        // Double-tap seek feedback.
         if (_seekOffset != Duration.zero)
           IgnorePointer(
             child: Align(
@@ -450,6 +465,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               ),
             ),
           ),
+
+        // Shorts progress bar.
         if (widget.showProgressBar)
           Positioned(
             left: 0,
