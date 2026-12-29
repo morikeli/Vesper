@@ -73,6 +73,17 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   IconData? _tapIcon;
   int _tapFlash = 0;
 
+  void _notifyPipControlsChanged() {
+    widget.onPipControlsChanged?.call(
+      PipControls(
+        isSupported: _pipSupported,
+        isActive: _pipActive,
+        isEntering: _enteringPip,
+        onPressed: _enterPictureInPicture,
+      ),
+    );
+  }
+
   Future<void> _enterPictureInPicture() async {
     if (!_pipSupported || _pipActive || _enteringPip) {
       return;
@@ -84,6 +95,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     }
 
     setState(() => _enteringPip = true);
+    _notifyPipControlsChanged();
 
     try {
       await _controller.enablePictureInPicture(_playerKey);
