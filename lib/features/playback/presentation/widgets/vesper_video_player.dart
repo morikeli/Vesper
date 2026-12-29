@@ -60,6 +60,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   bool _failed = false;
   bool _playing = false;
   bool _viewRecorded = false;
+  bool _controllerCreated = false;
 
   // Picture-in-Picture state.
   bool _pipSupported = false;
@@ -343,6 +344,11 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_controllerCreated) return;
+    // Do not pause while entering or using PiP.
+    if (_pipActive || _enteringPip) return;
+    // Inactive can occur during native PiP transitions.
+    // Only pause when the app actually backgrounds.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       _controller.pause();
