@@ -325,4 +325,29 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
       ],
     ),
   );
+
+  Widget _pipAction(PipControls controls) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Picture-in-picture',
+          onPressed: controls.isEntering || controls.isActive
+              ? null
+              : () async {
+                  await controls.onPressed();
+                },
+          icon: Icon(AppIcons.pictureInPictureModeIcon),
+          color: AppColors.darkOnSurface,
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.darkSurface,
+            shape: const CircleBorder(),
+            side: const BorderSide(color: AppColors.darkOutlineVariant),
+          ),
+        ),
+        const Text('PiP', style: TextStyle(color: Colors.white, fontSize: 12)),
+      ],
+    ),
+  );
 }
