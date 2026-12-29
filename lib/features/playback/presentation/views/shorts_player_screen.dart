@@ -45,6 +45,14 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
     super.dispose();
   }
 
+  void _handlePipControlsChanged(PipControls? controls) {
+    if (!mounted) return;
+
+    setState(() {
+      _pipControls = controls;
+    });
+  }
+
   Future<void> _move(int direction) async {
     if (!_pages.hasClients) return;
 
@@ -99,6 +107,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                         repository: widget.repository,
                         coordinator: _coordinator,
                         isShort: true,
+                        onPipControlsChanged: _handlePipControlsChanged,
                       ),
 
                     Positioned(
