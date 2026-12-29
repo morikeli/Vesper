@@ -359,7 +359,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     // Only pause when the app actually backgrounds.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
-      _controller.pause();
+      unawaited(_controller.pause());
     }
   }
 
