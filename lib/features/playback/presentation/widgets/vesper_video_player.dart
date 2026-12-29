@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../controllers/video_playback_coordinator.dart';
 
@@ -161,6 +162,15 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               color: AppColors.brandCrimson,
             ),
           ),
+          overflowMenuIconsColor: Theme.of(context).colorScheme.onSurface,
+          overflowModalColor: Theme.of(context).colorScheme.surface,
+          overflowModalTextColor: Theme.of(context).colorScheme.onSurface,
+          overflowMenuIcon: AppIcons.overflowMenuIcon,
+          pipMenuIcon: AppIcons.pictureInPictureModeIcon,
+          playbackSpeedIcon: AppIcons.videoPlaybackSpeedIcon,
+          qualitiesIcon: AppIcons.videoQualitiesIcon,
+          subtitlesIcon: AppIcons.videoSubtitlesIcon,
+          audioTracksIcon: AppIcons.videoAudioTrackIcon,
         ),
         // React to playback lifecycle events emitted by BetterPlayer.
         eventListener: (event) async {
