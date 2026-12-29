@@ -79,7 +79,12 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
               controller: _pages,
               scrollDirection: Axis.vertical,
               itemCount: widget.videos.length,
-              onPageChanged: (i) => setState(() => _active = i),
+              onPageChanged: (index) {
+                setState(() {
+                  _active = index;
+                  _pipControls = null;
+                });
+              },
               pageSnapping: false, // disable to use own snapping behaviour
               physics: ShortsScrollPhysics(),
               itemBuilder: (context, index) {
