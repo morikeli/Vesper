@@ -39,12 +39,14 @@ class VesperVideoPlayer extends StatefulWidget {
     required this.onRetry,
     this.onFirstPlay,
     this.showProgressBar = false,
+    this.onPipControlsChanged,
   });
   final String url;
   final VideoPlaybackCoordinator coordinator;
   final bool isShort;
   final VoidCallback onRetry;
   final VoidCallback? onFirstPlay;
+  final ValueChanged<PipControls?>? onPipControlsChanged;
   final bool showProgressBar;
 
   @override
