@@ -11,6 +11,7 @@ class PasswordField extends StatefulWidget {
     this.validator,
     this.helperText,
     this.textInputAction = TextInputAction.done,
+    this.prefixIcon,
   });
 
   final TextEditingController controller;
@@ -19,6 +20,7 @@ class PasswordField extends StatefulWidget {
   final String? Function(String?)? validator;
   final String? helperText;
   final TextInputAction textInputAction;
+  final IconData? prefixIcon;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -38,7 +40,7 @@ class _PasswordFieldState extends State<PasswordField> {
       autofillHints: const [AutofillHints.password],
       validator: widget.validator,
       helperText: widget.helperText,
-      prefixIcon: Icons.lock_outline,
+      prefixIcon: widget.prefixIcon,
       suffixIcon: IconButton(
         tooltip: _obscure ? 'Show password' : 'Hide password',
         onPressed: () {
