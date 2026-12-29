@@ -391,7 +391,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     return Stack(
       fit: StackFit.expand,
       children: [
-        BetterPlayer(controller: _controller),
+        BetterPlayer(key: _playerKey, controller: _controller),
         // Gradient overlay.
         const Positioned.fill(
           child: IgnorePointer(
