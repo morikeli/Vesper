@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vesper/core/constants/app_icons.dart';
 import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_spacing.dart';
 import '../../domain/repositories/playback_repository.dart';
@@ -65,7 +66,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     final text = Theme.of(context).textTheme;
     final videoId = _current.id;
     return Scaffold(
-      appBar: AppBar(title: const Text('Video')),
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: Icon(AppIcons.previousScreenIcon),
+        ),
+        title: const Text('Video'),
+      ),
       body: ListView(
         controller: _scroll,
         children: [
