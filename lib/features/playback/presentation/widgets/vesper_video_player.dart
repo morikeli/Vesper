@@ -56,6 +56,7 @@ class VesperVideoPlayer extends StatefulWidget {
 class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     with WidgetsBindingObserver {
   late BetterPlayerController _controller;
+  final GlobalKey _playerKey = GlobalKey();
   bool _failed = false;
   bool _playing = false;
   bool _viewRecorded = false;
