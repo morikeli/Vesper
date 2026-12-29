@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -249,7 +251,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.coordinator.detach(_controller);
-    WakelockPlus.disable();
+    unawaited(WakelockPlus.disable());
     _controller.dispose(forceDispose: true);
     super.dispose();
   }
