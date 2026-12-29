@@ -59,6 +59,12 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   bool _failed = false;
   bool _playing = false;
   bool _viewRecorded = false;
+
+  // Picture-in-Picture state.
+  bool _pipSupported = false;
+  bool _pipActive = false;
+  bool _enteringPip = false;
+
   Duration _seekOffset = Duration.zero;
   bool _seekForward = false;
   int _seekFlash = 0;
