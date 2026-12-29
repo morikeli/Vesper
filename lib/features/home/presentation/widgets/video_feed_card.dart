@@ -14,6 +14,7 @@ class VideoFeedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final viewsText = (video.formattedViews == '1') ? 'view' : 'views';
 
     return InkWell(
       onTap: onTap,
@@ -66,7 +67,7 @@ class VideoFeedCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(video.creatorName, style: theme.textTheme.bodyMedium),
           Text(
-            '${video.formattedViews} views',
+            '${video.formattedViews} $viewsText',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

@@ -36,7 +36,9 @@ class _AuthGateState extends State<AuthGate> {
           ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
         }
       },
-      child: const Scaffold(body: Center(child: AppLoadingIndicator())),
+      child: const Scaffold(
+        body: Center(child: AppLoadingIndicator(size: AppLoadingSize.xl)),
+      ),
     );
   }
 }

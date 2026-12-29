@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 
 class PasswordField extends StatefulWidget {
@@ -11,6 +12,7 @@ class PasswordField extends StatefulWidget {
     this.validator,
     this.helperText,
     this.textInputAction = TextInputAction.done,
+    this.prefixIcon,
   });
 
   final TextEditingController controller;
@@ -19,6 +21,7 @@ class PasswordField extends StatefulWidget {
   final String? Function(String?)? validator;
   final String? helperText;
   final TextInputAction textInputAction;
+  final IconData? prefixIcon;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -35,12 +38,10 @@ class _PasswordFieldState extends State<PasswordField> {
       hintText: widget.hintText,
       obscureText: _obscure,
       textInputAction: widget.textInputAction,
-      autofillHints: const [
-        AutofillHints.password,
-      ],
+      autofillHints: const [AutofillHints.password],
       validator: widget.validator,
       helperText: widget.helperText,
-      prefixIcon: Icons.lock_outline,
+      prefixIcon: widget.prefixIcon,
       suffixIcon: IconButton(
         tooltip: _obscure ? 'Show password' : 'Hide password',
         onPressed: () {
@@ -50,8 +51,8 @@ class _PasswordFieldState extends State<PasswordField> {
         },
         icon: Icon(
           _obscure
-              ? Icons.visibility_outlined
-              : Icons.visibility_off_outlined,
+              ? AppIcons.togglePasswordOnIcon
+              : AppIcons.togglePasswordOffIcon,
         ),
       ),
     );

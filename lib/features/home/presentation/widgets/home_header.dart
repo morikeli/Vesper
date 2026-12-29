@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/theme/app_typography.dart';
@@ -49,12 +50,12 @@ class HomeHeader extends StatelessWidget {
           IconButton(
             onPressed: onSearch,
             tooltip: 'Search films and shorts',
-            icon: const Icon(Icons.search),
+            icon: const Icon(AppIcons.searchIcon),
           ),
           IconButton(
             onPressed: onNotifications,
             tooltip: 'Notifications',
-            icon: const Icon(Icons.notifications_none),
+            icon: const Icon(AppIcons.notificationsIcon),
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vesper/core/constants/app_icons.dart';
 
 import '../../../../core/utils/app_toast.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -152,6 +153,7 @@ class _SignupScreenState extends State<SignupScreen> {
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SizedBox(height: AppSpacing.xl),
             const AuthIntro(
               title: 'Join the creator catalog',
               description:
@@ -181,6 +183,7 @@ class _SignupScreenState extends State<SignupScreen> {
             // User's fullname text field
             AppTextField(
               controller: _nameController,
+              prefixIcon: AppIcons.fullNameIcon,
               label: 'Full name',
               hintText: 'Maya Lin',
               textCapitalization: TextCapitalization.words,
@@ -194,6 +197,7 @@ class _SignupScreenState extends State<SignupScreen> {
             // Username text field
             AppTextField(
               controller: _usernameController,
+              prefixIcon: AppIcons.usernameIcon,
               label: 'Username',
               hintText: 'mayalin.the.director',
               textCapitalization: TextCapitalization.words,
@@ -207,11 +211,11 @@ class _SignupScreenState extends State<SignupScreen> {
             // Email address input field
             AppTextField(
               controller: _emailController,
+              prefixIcon: AppIcons.emailIcon,
               label: 'Email',
               hintText: 'maya@vesper.film',
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
-              prefixIcon: Icons.mail_outline,
               validator: _required,
             ),
 
@@ -225,6 +229,7 @@ class _SignupScreenState extends State<SignupScreen> {
             // Password text field
             PasswordField(
               controller: _passwordController,
+              prefixIcon: AppIcons.passwordIcon,
               label: 'Create password',
               hintText: 'Minimum 8 characters',
               textInputAction: TextInputAction.done,
@@ -236,6 +241,7 @@ class _SignupScreenState extends State<SignupScreen> {
             // Confirm password text field
             PasswordField(
               controller: _confirmPasswordController,
+              prefixIcon: AppIcons.confirmPasswordIcon,
               label: 'Confirm password',
               hintText: 'Re-enter your password',
               helperText:
@@ -270,6 +276,7 @@ class _SignupScreenState extends State<SignupScreen> {
   // Gender dropdown
   Widget _buildGenderDropdown(BuildContext context) {
     return AppDropdownField<String>(
+      prefixIcon: AppIcons.genderIcon,
       label: 'Gender',
       hintText: 'Select your gender',
       value: _genderController.text.isEmpty ? null : _genderController.text,

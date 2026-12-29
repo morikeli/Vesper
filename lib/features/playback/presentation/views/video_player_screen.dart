@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vesper/core/constants/app_icons.dart';
 import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_spacing.dart';
 import '../../domain/repositories/playback_repository.dart';
@@ -65,7 +66,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     final text = Theme.of(context).textTheme;
     final videoId = _current.id;
     return Scaffold(
-      appBar: AppBar(title: const Text('Video')),
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: Icon(AppIcons.previousScreenIcon),
+        ),
+        title: const Text('Video'),
+      ),
       body: ListView(
         controller: _scroll,
         children: [
@@ -73,19 +80,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             aspectRatio: 16 / 9,
             child: ColoredBox(
               color: Colors.black,
-              child: _showPlayer ? PlaybackScope(
-                key: ValueKey(_current.id),
-                videoId: _current.id,
-                coordinator: _coordinator,
-                repository: widget.repository,
-                onViewRecorded: (count) {
-                  if (!mounted || _current.id != videoId) return;
+              child: _showPlayer
+                  ? PlaybackScope(
+                      key: ValueKey(_current.id),
+                      videoId: _current.id,
+                      coordinator: _coordinator,
+                      repository: widget.repository,
+                      onViewRecorded: (count) {
+                        if (!mounted || _current.id != videoId) return;
 
-                  setState(() {
-                    _viewCount = count;
-                  });
-                },
-              ) : const SizedBox.expand(),
+                        setState(() {
+                          _viewCount = count;
+                        });
+                      },
+                    )
+                  : const SizedBox.expand(),
             ),
           ),
           Padding(
@@ -114,10 +123,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             for (final item in widget.upNext.where(
               (v) => !v.isShort && v.id != _current.id,
             ))
-              UpNextVideoCard(
-                video: item,
-                onTap: () => _openNext(item),
-              ),
+              UpNextVideoCard(video: item, onTap: () => _openNext(item)),
           ],
         ],
       ),

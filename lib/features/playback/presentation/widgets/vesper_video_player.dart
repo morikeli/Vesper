@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../controllers/video_playback_coordinator.dart';
 
@@ -146,14 +149,14 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           progressBarBackgroundColor: Colors.white24,
           controlBarColor: Colors.black54,
           iconsColor: AppColors.brandCrimson,
-          playIcon: CupertinoIcons.play_fill,
-          pauseIcon: CupertinoIcons.pause_fill,
-          muteIcon: CupertinoIcons.volume_off,
-          unMuteIcon: CupertinoIcons.volume_up,
-          fullscreenEnableIcon: CupertinoIcons.fullscreen,
-          fullscreenDisableIcon: CupertinoIcons.fullscreen_exit,
-          skipBackIcon: CupertinoIcons.gobackward_10,
-          skipForwardIcon: CupertinoIcons.goforward_10,
+          playIcon: AppIcons.playVideoIcon,
+          pauseIcon: AppIcons.pauseVideoIcon,
+          muteIcon: AppIcons.muteVideoIcon,
+          unMuteIcon: AppIcons.unMuteVideoIcon,
+          fullscreenEnableIcon: AppIcons.fullscreenEnableIcon,
+          fullscreenDisableIcon: AppIcons.fullscreenDisableIcon,
+          skipBackIcon: AppIcons.rewindVideoIcon,
+          skipForwardIcon: AppIcons.fastForwardVideoIcon,
           loadingColor: AppColors.brandCrimson,
           loadingWidget: const Center(
             child: CupertinoActivityIndicator(
@@ -161,6 +164,15 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               color: AppColors.brandCrimson,
             ),
           ),
+          overflowMenuIconsColor: Theme.of(context).colorScheme.onSurface,
+          overflowModalColor: Theme.of(context).colorScheme.surface,
+          overflowModalTextColor: Theme.of(context).colorScheme.onSurface,
+          overflowMenuIcon: AppIcons.overflowMenuIcon,
+          pipMenuIcon: AppIcons.pictureInPictureModeIcon,
+          playbackSpeedIcon: AppIcons.videoPlaybackSpeedIcon,
+          qualitiesIcon: AppIcons.videoQualitiesIcon,
+          subtitlesIcon: AppIcons.videoSubtitlesIcon,
+          audioTracksIcon: AppIcons.videoAudioTrackIcon,
         ),
         // React to playback lifecycle events emitted by BetterPlayer.
         eventListener: (event) async {
@@ -239,7 +251,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.coordinator.detach(_controller);
-    WakelockPlus.disable();
+    unawaited(WakelockPlus.disable());
     _controller.dispose(forceDispose: true);
     super.dispose();
   }

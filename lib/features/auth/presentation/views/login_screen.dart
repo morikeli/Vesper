@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vesper/core/constants/app_icons.dart';
 
 import '../../../../core/utils/app_toast.dart';
 import '../../../../shared/theme/app_spacing.dart';
@@ -64,11 +65,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     context.read<AuthBloc>().add(
-          LoginRequested(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          ),
-        );
+      LoginRequested(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      ),
+    );
   }
 
   Widget _buildForm(BuildContext context) {
@@ -82,12 +83,12 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             AppTextField(
               controller: _emailController,
+              prefixIcon: AppIcons.emailIcon,
               label: 'Email or phone',
               hintText: 'maya@vesper.film',
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.username],
-              prefixIcon: Icons.mail_outline,
               validator: _required,
             ),
 
@@ -117,6 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
             PasswordField(
               controller: _passwordController,
+              prefixIcon: AppIcons.passwordIcon,
               label: '',
               hintText: 'Enter your password',
               textInputAction: TextInputAction.done,
@@ -157,7 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: AppButton(
             label: 'Apple',
             variant: AppButtonVariant.secondary,
-            leading: const Icon(Icons.apple),
+            leading: const Icon(AppIcons.appleLogo),
             onPressed: widget.onAppleSignIn,
           ),
         ),
@@ -166,7 +168,11 @@ class _LoginScreenState extends State<LoginScreen> {
           child: AppButton(
             label: 'Google',
             variant: AppButtonVariant.secondary,
-            leading: const Icon(Icons.account_circle_outlined),
+            leading: AppIcons.brandLogo(
+              AppIcons.googleLogo,
+              size: 18,
+              semanticsLabel: 'Google logo',
+            ),
             onPressed: widget.onGoogleSignIn,
           ),
         ),
@@ -226,9 +232,7 @@ class _AuthDivider extends StatelessWidget {
       children: [
         Expanded(child: Divider(color: colors.outlineVariant)),
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Text(
             'OR CONTINUE WITH',
             style: textTheme.labelSmall?.copyWith(

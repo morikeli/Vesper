@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_colors.dart';
+import '../../../../core/constants/app_icons.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../controllers/video_playback_coordinator.dart';
 import '../physics/shorts_scroll_physics.dart';
@@ -107,7 +108,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                 onPressed: () =>
                                     Navigator.of(context).maybePop(),
                                 icon: const Icon(
-                                  Icons.arrow_back,
+                                  AppIcons.previousScreenIcon,
                                   color: Colors.white,
                                 ),
                               ),
@@ -131,13 +132,13 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                               ),
                               const Spacer(),
                               _arrow(
-                                Icons.keyboard_arrow_up,
+                                AppIcons.playPreviousShortIcon,
                                 'Previous short',
                                 index > 0 ? () => _move(-1) : null,
                               ),
                               const SizedBox(width: 8),
                               _arrow(
-                                Icons.keyboard_arrow_down,
+                                AppIcons.playNextShortIcon,
                                 'Next short',
                                 index < widget.videos.length - 1
                                     ? () => _move(1)
@@ -247,17 +248,17 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _action(
-                                  Icons.favorite_border,
+                                  AppIcons.likeIcon,
                                   'Like',
                                   count: '19.4K',
                                 ),
                                 _action(
-                                  Icons.chat_bubble_outline,
+                                  AppIcons.commentIcon,
                                   'Comments',
                                   count: '312',
                                 ),
-                                _action(Icons.bookmark_border, 'Save'),
-                                _action(Icons.share_outlined, 'Share'),
+                                _action(AppIcons.saveIcon, 'Save'),
+                                _action(AppIcons.shareIcon, 'Share'),
                               ],
                             ),
                           ],
