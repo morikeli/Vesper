@@ -48,7 +48,7 @@ class AppButton extends StatelessWidget {
         ),
         child: isLoading
             ? AppLoadingIndicator(
-                size: AppLoadingSize.small,
+                size: AppLoadingSize.sm,
                 color: isPrimary ? colors.onPrimary : colors.onSurface,
               )
             : Row(
