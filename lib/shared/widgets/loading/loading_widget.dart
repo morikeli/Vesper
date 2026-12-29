@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
-enum AppLoadingSize { small, medium, large }
+enum AppLoadingSize { small, medium, large, xl }
 
 class AppLoadingIndicator extends StatelessWidget {
   const AppLoadingIndicator({
@@ -18,6 +18,7 @@ class AppLoadingIndicator extends StatelessWidget {
       AppLoadingSize.small => 20,
       AppLoadingSize.medium => 32,
       AppLoadingSize.large => 48,
+      AppLoadingSize.xl => 60,
     };
   }
 
