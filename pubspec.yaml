@@ -47,6 +47,7 @@ dependencies:
   toastification: ^3.2.2
   better_player_plus: ^1.4.1
   wakelock_plus: ^1.8.2
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:
