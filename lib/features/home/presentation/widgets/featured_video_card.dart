@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_icons.dart';
+import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../data/models/video_model.dart';
@@ -60,7 +61,7 @@ class FeaturedVideoCard extends StatelessWidget {
                     child: Icon(
                       AppIcons.playVideoIcon,
                       size: 64,
-                      color: Colors.white,
+                      color: AppColors.brandCrimson,
                     ),
                   ),
                   Positioned(
