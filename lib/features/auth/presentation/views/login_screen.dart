@@ -166,7 +166,11 @@ class _LoginScreenState extends State<LoginScreen> {
           child: AppButton(
             label: 'Google',
             variant: AppButtonVariant.secondary,
-            leading: const Icon(Icons.account_circle_outlined),
+            leading: AppIcons.brandLogo(
+              AppIcons.googleLogo,
+              size: 18,
+              semanticsLabel: 'Google logo',
+            ),
             onPressed: widget.onGoogleSignIn,
           ),
         ),
