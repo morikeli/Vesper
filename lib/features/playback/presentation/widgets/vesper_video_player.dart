@@ -344,7 +344,6 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive ||
         state == AppLifecycleState.detached) {
       _controller.pause();
     }
