@@ -276,6 +276,10 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                 ),
                                 _action(AppIcons.saveIcon, 'Save'),
                                 _action(AppIcons.shareIcon, 'Share'),
+
+                                // Picture-in-Picture
+                                if (_pipControls?.isSupported == true)
+                                  _pipAction(_pipControls!),
                               ],
                             ),
                           ],
