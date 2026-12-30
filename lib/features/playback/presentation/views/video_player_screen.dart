@@ -107,6 +107,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                           _viewCount = count;
                         });
                       },
+                      onPipControlsChanged: _handlePipControlsChanged,
                     )
                   : const SizedBox.expand(),
             ),
