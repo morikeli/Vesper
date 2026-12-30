@@ -22,7 +22,7 @@ void main() async {
   final tokenStorage = TokenStorage();
 
   // Initialize API client
-  final apiClient = await ApiClient.create(tokenStorgae: tokenStorage);
+  final apiClient = await ApiClient.create(tokenStorage: tokenStorage);
 
   // Initialize remote data source
   final authDataSource = AuthRemoteDataSource(apiClient);
