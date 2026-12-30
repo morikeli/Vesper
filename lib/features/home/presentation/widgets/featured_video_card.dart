@@ -20,6 +20,7 @@ class FeaturedVideoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final viewsText = (video.formattedViews == '1') ? 'view' : 'views';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +86,7 @@ class FeaturedVideoCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          '${video.creatorName} · ${video.formattedViews} views',
+          '${video.creatorName} · ${video.formattedViews} $viewsText',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

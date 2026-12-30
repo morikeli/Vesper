@@ -14,6 +14,7 @@ class ShortVideoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final viewsText = (video.formattedViews == '1') ? 'view' : 'views';
 
     return SizedBox(
       width: 140,
@@ -63,7 +64,7 @@ class ShortVideoCard extends StatelessWidget {
               style: theme.textTheme.titleSmall,
             ),
             Text(
-              '${video.formattedViews} views',
+              '${video.formattedViews} $viewsText',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

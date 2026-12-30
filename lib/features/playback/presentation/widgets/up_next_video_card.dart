@@ -13,6 +13,7 @@ class UpNextVideoCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final text = theme.textTheme;
+    final viewsText = (video.formattedViews == '1') ? 'view' : 'views';
 
     return InkWell(
       onTap: onTap,
@@ -44,7 +45,7 @@ class UpNextVideoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${video.formattedViews} views',
+                    '${video.formattedViews} $viewsText',
                     style: text.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
