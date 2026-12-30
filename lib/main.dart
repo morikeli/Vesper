@@ -5,12 +5,15 @@ import 'package:vesper/features/home/data/datasources/home_remote_datasource.dar
 import 'package:vesper/features/home/data/repositories/home_repository_impl.dart';
 import 'package:vesper/features/playback/data/datasources/playback_remote_datasource.dart';
 import 'package:vesper/features/playback/data/repositories/playback_repository_impl.dart';
+import 'package:vesper/features/upload/data/datasources/upload_remote_datasource.dart';
+import 'package:vesper/features/upload/data/repositories/upload_repository_impl.dart';
 import 'app.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/token_storage.dart';
 import 'features/auth/data/datasources/auth_remote_datasource.dart';
 import 'features/auth/data/repositories/auth_repo_impl.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/upload/domain/repositories/upload_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,11 +51,22 @@ void main() async {
     datasource: playbackDataSource,
   );
 
+  // Upload video
+  final uploadDataSource = UploadRemoteDataSource(apiClient);
+
+  UploadRepository createUploadRepository(String userId) {
+    return UploadRepositoryImpl(
+      remoteDataSource: uploadDataSource,
+      draftKey: 'vesper_upload_draft_$userId',
+    );
+  }
+
   runApp(
     VesperApp(
       authBloc: authBloc,
       homeRepository: homeRepository,
       videoPlaybackRepository: playbackRepository,
+      createUploadRepository: createUploadRepository,
     ),
   );
 }
