@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vesper/features/playback/domain/repositories/playback_repository.dart';
 
+import '../../../../core/routes/app_routes.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/loading/loading_widget.dart';
 import '../../../playback/presentation/views/shorts_player_screen.dart';
@@ -90,6 +91,18 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _openUploadScreen() async {
+    final uploaded = await Navigator.of(
+      context,
+    ).pushNamed<bool>(AppRoutes.uploadVideo, arguments: widget.userId);
+
+    if (!mounted) return;
+
+    if (uploaded == true) {
+      context.read<HomeBloc>().add(const HomeRefreshed());
+    }
+  }
+
   void _changeNavigation(int index) {
     if (index == 0 || index == 1) {
       setState(() => _navigationIndex = index);
@@ -102,6 +115,11 @@ class _HomeScreenState extends State<HomeScreen> {
         _scrollController.jumpTo(0);
       }
 
+      return;
+    }
+
+    if (index == 2) {
+      _openUploadScreen();
       return;
     }
 
