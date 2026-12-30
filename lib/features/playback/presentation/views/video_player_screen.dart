@@ -85,6 +85,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
           onPressed: () => Navigator.pop(context),
           icon: Icon(AppIcons.previousScreenIcon),
         ),
+        centerTitle: true,
+        title: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12.0),
+          child: Text(_current.title, overflow: TextOverflow.ellipsis),
+        ),
         actions: [
           if (_pipControls?.isSupported == true) _pipButton(_pipControls!),
         ],
