@@ -6,6 +6,7 @@ import '../../domain/repositories/playback_repository.dart';
 import '../widgets/playback_scope.dart';
 import '../controllers/video_playback_coordinator.dart';
 import '../widgets/up_next_video_card.dart';
+import '../widgets/vesper_video_player.dart';
 
 class VideoPlayerScreen extends StatefulWidget {
   const VideoPlayerScreen({
@@ -28,6 +29,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   bool _showPlayer = true;
   final _coordinator = VideoPlaybackCoordinator();
   final _scroll = ScrollController();
+  PipControls? _pipControls;
 
   @override
   void initState() {
