@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
@@ -365,6 +366,24 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     if (_pipActive) return;
     // Inactive can occur during native PiP transitions.
     // Only pause when the app actually backgrounds.
+    if (state == AppLifecycleState.paused &&
+        defaultTargetPlatform == TargetPlatform.iOS) {
+      // AVKit reports PiP asynchronously; Better Player pauses natively if PiP
+      // does not take over, so don't interrupt that transition here.
+      return;
+    }
+    if (state == AppLifecycleState.paused &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      // Give Android's native PiP status event time to arrive before pausing.
+      _backgroundPauseTimer?.cancel();
+      _backgroundPauseTimer = Timer(const Duration(milliseconds: 500), () {
+        _backgroundPauseTimer = null;
+        if (!mounted || _pipActive || _enteringPip) return;
+        unawaited(_controller.pause());
+      });
+      return;
+    }
+    if (_enteringPip) return;
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       unawaited(_controller.pause());
