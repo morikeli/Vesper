@@ -361,8 +361,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
       return;
     }
     if (!_controllerCreated) return;
-    // Do not pause while entering or using PiP.
-    if (_pipActive || _enteringPip) return;
+    // Do not pause while using PiP.
+    if (_pipActive) return;
     // Inactive can occur during native PiP transitions.
     // Only pause when the app actually backgrounds.
     if (state == AppLifecycleState.paused ||
