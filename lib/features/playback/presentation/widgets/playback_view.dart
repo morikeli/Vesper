@@ -17,12 +17,14 @@ class PlaybackView extends StatelessWidget {
     required this.coordinator,
     this.isShort = false,
     this.onViewRecorded,
+    this.onPipControlsChanged,
   });
   final String videoId;
   final bool isShort;
   final PlaybackRepository repository;
   final VideoPlaybackCoordinator coordinator;
   final ValueChanged<int>? onViewRecorded;
+  final ValueChanged<PipControls?>? onPipControlsChanged;
 
   Future<void> _updateViewCount() async {
     try {
@@ -49,6 +51,7 @@ class PlaybackView extends StatelessWidget {
             onRetry: retry,
             onFirstPlay: _updateViewCount,
             showProgressBar: true,
+            onPipControlsChanged: onPipControlsChanged,
           );
         }
         if (state is PlaybackFailure) {

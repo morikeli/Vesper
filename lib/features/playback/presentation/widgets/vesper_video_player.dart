@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
@@ -12,7 +13,24 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../controllers/video_playback_coordinator.dart';
 
-/// Owns exactly one controller. Remove this widget when a short is inactive.
+// Expose only the information and action the parent needs.
+// Do not expose the Better player controller
+class PipControls {
+  const PipControls({
+    required this.isSupported,
+    required this.isActive,
+    required this.isEntering,
+    required this.onPressed,
+  });
+
+  final bool isSupported;
+  final bool isActive;
+  final bool isEntering;
+  final Future<void> Function() onPressed;
+}
+
+/// Owns exactly one controller.
+/// Remove this widget when a short is inactive.
 class VesperVideoPlayer extends StatefulWidget {
   const VesperVideoPlayer({
     super.key,
@@ -22,12 +40,15 @@ class VesperVideoPlayer extends StatefulWidget {
     required this.onRetry,
     this.onFirstPlay,
     this.showProgressBar = false,
+    this.onPipControlsChanged,
   });
+
   final String url;
   final VideoPlaybackCoordinator coordinator;
   final bool isShort;
   final VoidCallback onRetry;
   final VoidCallback? onFirstPlay;
+  final ValueChanged<PipControls?>? onPipControlsChanged;
   final bool showProgressBar;
 
   @override
@@ -37,16 +58,79 @@ class VesperVideoPlayer extends StatefulWidget {
 class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     with WidgetsBindingObserver {
   late BetterPlayerController _controller;
+  final GlobalKey _playerKey = GlobalKey();
   bool _failed = false;
   bool _playing = false;
   bool _viewRecorded = false;
+  bool _controllerCreated = false;
+
+  // Picture-in-Picture state.
+  bool _pipSupported = false;
+  bool _pipActive = false;
+  bool _enteringPip = false;
+  Timer? _backgroundPauseTimer;
+
   Duration _seekOffset = Duration.zero;
   bool _seekForward = false;
   int _seekFlash = 0;
 
   IconData? _tapIcon;
   int _tapFlash = 0;
-  bool _controllerCreated = false;
+
+  void _notifyPipControlsChanged() {
+    widget.onPipControlsChanged?.call(
+      PipControls(
+        isSupported: _pipSupported,
+        isActive: _pipActive,
+        isEntering: _enteringPip,
+        onPressed: _enterPictureInPicture,
+      ),
+    );
+  }
+
+  // Picture-in-Picture
+  Future<void> _checkPipSupport() async {
+    try {
+      final supported = await _controller.isPictureInPictureSupported();
+      if (!mounted) return;
+      setState(() => _pipSupported = supported);
+      _notifyPipControlsChanged();
+    } catch (error, stackTrace) {
+      debugPrint('PiP support check failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  Future<void> _enterPictureInPicture() async {
+    if (!_pipSupported || _pipActive || _enteringPip) {
+      return;
+    }
+
+    // Ensure PiP only starts when the video is confirmed to be initialized.
+    if (_controller.isVideoInitialized() != true) {
+      return;
+    }
+
+    setState(() => _enteringPip = true);
+    _notifyPipControlsChanged();
+
+    try {
+      await _controller.enablePictureInPicture(_playerKey);
+    } catch (error) {
+      debugPrint('Could not enter PiP: $error');
+
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(content: Text('Picture-in-picture is unavailable.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _enteringPip = false);
+        _notifyPipControlsChanged();
+      }
+    }
+  }
 
   Future<void> _seek(bool forward) async {
     // Read the current playback state before calculating a 10-second seek.
@@ -79,6 +163,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     }
   }
 
+  // play and pause
   Future<void> _togglePlayback() async {
     // Capture the previous state and clear competing seek feedback before toggling.
     final wasPlaying = _playing;
@@ -101,6 +186,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     if (mounted && flash == _tapFlash) setState(() => _tapIcon = null);
   }
 
+  // initialize player
   @override
   void initState() {
     super.initState();
@@ -135,6 +221,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         ),
         controlsConfiguration: BetterPlayerControlsConfiguration(
           showControls: !widget.isShort,
+          enablePip: !widget.isShort,
           enableFullscreen: true,
           enableMute: true,
           enableProgressText: true,
@@ -143,10 +230,12 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           enableSkips: true,
           enablePlaybackSpeed: true,
           enableSubtitles: true,
+          // Progress bar.
           progressBarPlayedColor: AppColors.brandCrimson,
           progressBarHandleColor: AppColors.brandCrimson,
           progressBarBufferedColor: Colors.white54,
           progressBarBackgroundColor: Colors.white24,
+          // Video player controls
           controlBarColor: Colors.black54,
           iconsColor: AppColors.brandCrimson,
           playIcon: AppIcons.playVideoIcon,
@@ -157,6 +246,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           fullscreenDisableIcon: AppIcons.fullscreenDisableIcon,
           skipBackIcon: AppIcons.rewindVideoIcon,
           skipForwardIcon: AppIcons.fastForwardVideoIcon,
+          // loading indicator
           loadingColor: AppColors.brandCrimson,
           loadingWidget: const Center(
             child: CupertinoActivityIndicator(
@@ -164,6 +254,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               color: AppColors.brandCrimson,
             ),
           ),
+          // Themed modal overflow
           overflowMenuIconsColor: Theme.of(context).colorScheme.onSurface,
           overflowModalColor: Theme.of(context).colorScheme.surface,
           overflowModalTextColor: Theme.of(context).colorScheme.onSurface,
@@ -174,44 +265,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           subtitlesIcon: AppIcons.videoSubtitlesIcon,
           audioTracksIcon: AppIcons.videoAudioTrackIcon,
         ),
-        // React to playback lifecycle events emitted by BetterPlayer.
-        eventListener: (event) async {
-          // Shorts track play/pause state in the UI so overlays/controls stay in sync;
-          // guard with `mounted` to avoid setState after dispose.
-          if (widget.isShort &&
-              mounted &&
-              (event.betterPlayerEventType == BetterPlayerEventType.play ||
-                  event.betterPlayerEventType == BetterPlayerEventType.pause)) {
-            setState(
-              () => _playing =
-                  event.betterPlayerEventType == BetterPlayerEventType.play,
-            );
-          }
-
-          // Mark the player as failed on playback errors if the widget is still active.
-          if (event.betterPlayerEventType == BetterPlayerEventType.exception &&
-              mounted) {
-            setState(() => _failed = true);
-          }
-
-          // Record a view once on the very first play event
-          if (event.betterPlayerEventType == BetterPlayerEventType.play &&
-              !_viewRecorded) {
-            _viewRecorded = true;
-            widget.onFirstPlay?.call();
-          }
-
-          // Keep the screen awake while playback is actively running.
-          if (event.betterPlayerEventType == BetterPlayerEventType.play) {
-            await WakelockPlus.enable();
-          }
-
-          // Release the wake lock when playback pauses or finishes so the screen can dim/lock normally.
-          if (event.betterPlayerEventType == BetterPlayerEventType.pause ||
-              event.betterPlayerEventType == BetterPlayerEventType.finished) {
-            await WakelockPlus.disable();
-          }
-        },
+        eventListener: _onPlayerEvent,
       ),
       betterPlayerDataSource: BetterPlayerDataSource(
         BetterPlayerDataSourceType.network,
@@ -219,6 +273,68 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         videoFormat: BetterPlayerVideoFormat.hls,
       ),
     );
+  }
+
+  // Player events
+  Future<void> _onPlayerEvent(BetterPlayerEvent event) async {
+    if (!mounted) return;
+
+    final type = event.betterPlayerEventType;
+
+    if (type == BetterPlayerEventType.initialized) {
+      unawaited(_checkPipSupport());
+    }
+
+    // Track entering PiP.
+    if (type == BetterPlayerEventType.pipStart) {
+      _backgroundPauseTimer?.cancel();
+      _backgroundPauseTimer = null;
+      setState(() {
+        _pipActive = true;
+        _enteringPip = false;
+      });
+      _notifyPipControlsChanged();
+    }
+
+    // Track leaving PiP.
+    if (type == BetterPlayerEventType.pipStop) {
+      setState(() {
+        _pipActive = false;
+        _enteringPip = false;
+      });
+      _notifyPipControlsChanged();
+    }
+
+    // Keep Shorts playback state synchronized.
+    if (widget.isShort &&
+        (type == BetterPlayerEventType.play ||
+            type == BetterPlayerEventType.pause)) {
+      setState(() {
+        _playing = type == BetterPlayerEventType.play;
+      });
+    }
+
+    // Handle playback errors.
+    if (type == BetterPlayerEventType.exception) {
+      setState(() => _failed = true);
+    }
+
+    // Record a view only on the first play.
+    if (type == BetterPlayerEventType.play && !_viewRecorded) {
+      _viewRecorded = true;
+      widget.onFirstPlay?.call();
+    }
+
+    // Keep the screen awake during playback.
+    if (type == BetterPlayerEventType.play) {
+      await WakelockPlus.enable();
+    }
+
+    // Release the wake lock when playback stops.
+    if (type == BetterPlayerEventType.pause ||
+        type == BetterPlayerEventType.finished) {
+      await WakelockPlus.disable();
+    }
   }
 
   @override
@@ -240,22 +356,51 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _backgroundPauseTimer?.cancel();
+      _backgroundPauseTimer = null;
+      return;
+    }
+    if (!_controllerCreated) return;
+    // Do not pause while using PiP.
+    if (_pipActive) return;
+    // Inactive can occur during native PiP transitions.
+    // Only pause when the app actually backgrounds.
+    if (state == AppLifecycleState.paused &&
+        defaultTargetPlatform == TargetPlatform.iOS) {
+      // AVKit reports PiP asynchronously; Better Player pauses natively if PiP
+      // does not take over, so don't interrupt that transition here.
+      return;
+    }
+    if (state == AppLifecycleState.paused &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      // Give Android's native PiP status event time to arrive before pausing.
+      _backgroundPauseTimer?.cancel();
+      _backgroundPauseTimer = Timer(const Duration(milliseconds: 500), () {
+        _backgroundPauseTimer = null;
+        if (!mounted || _pipActive || _enteringPip) return;
+        unawaited(_controller.pause());
+      });
+      return;
+    }
+    if (_enteringPip) return;
     if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive ||
         state == AppLifecycleState.detached) {
-      _controller.pause();
+      unawaited(_controller.pause());
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _backgroundPauseTimer?.cancel();
     widget.coordinator.detach(_controller);
     unawaited(WakelockPlus.disable());
     _controller.dispose(forceDispose: true);
     super.dispose();
   }
 
+  // Player UI
   @override
   Widget build(BuildContext context) {
     if (_failed) {
@@ -270,11 +415,18 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         ),
       );
     }
-    if (!widget.isShort) return BetterPlayer(controller: _controller);
+
+    // Long-form videos use Better Player's native controls.
+    if (!widget.isShort) {
+      return BetterPlayer(key: _playerKey, controller: _controller);
+    }
+
+    // Shorts use custom playback controls.
     return Stack(
       fit: StackFit.expand,
       children: [
-        BetterPlayer(controller: _controller),
+        BetterPlayer(key: _playerKey, controller: _controller),
+        // Gradient overlay.
         const Positioned.fill(
           child: IgnorePointer(
             child: DecoratedBox(
@@ -293,6 +445,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
             ),
           ),
         ),
+
+        // Tap and double-tap gesture zones.
         Positioned.fill(
           child: Row(
             children: [
@@ -301,6 +455,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
             ],
           ),
         ),
+
+        // Play/pause feedback.
         if (_tapIcon != null && _seekOffset == Duration.zero)
           IgnorePointer(
             child: Center(
@@ -314,6 +470,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               ),
             ),
           ),
+
+        // Double-tap seek feedback.
         if (_seekOffset != Duration.zero)
           IgnorePointer(
             child: Align(
@@ -341,6 +499,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
               ),
             ),
           ),
+
+        // Shorts progress bar.
         if (widget.showProgressBar)
           Positioned(
             left: 0,
@@ -368,7 +528,9 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 /// Reads the existing player's position; never creates another controller.
 class _ShortProgress extends StatefulWidget {
   const _ShortProgress({required this.controller});
+
   final BetterPlayerController controller;
+
   @override
   State<_ShortProgress> createState() => _ShortProgressState();
 }
@@ -421,7 +583,9 @@ class _ShortProgressState extends State<_ShortProgress> {
         Duration(milliseconds: (duration.inMilliseconds * fraction).round()),
       );
     } finally {
-      if (mounted) setState(() => _seeking = false);
+      if (mounted) {
+        setState(() => _seeking = false);
+      }
     }
   }
 

@@ -5,6 +5,7 @@ import '../controllers/video_playback_coordinator.dart';
 import '../bloc/playback_bloc.dart';
 import '../bloc/playback_event.dart';
 import 'playback_view.dart';
+import 'vesper_video_player.dart';
 
 class PlaybackScope extends StatelessWidget {
   const PlaybackScope({
@@ -14,13 +15,15 @@ class PlaybackScope extends StatelessWidget {
     required this.coordinator,
     this.isShort = false,
     this.onViewRecorded,
+    this.onPipControlsChanged,
   });
   final String videoId;
   final PlaybackRepository repository;
   final VideoPlaybackCoordinator coordinator;
   final bool isShort;
   final ValueChanged<int>? onViewRecorded;
-
+ final ValueChanged<PipControls?>? onPipControlsChanged;
+ 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -32,6 +35,7 @@ class PlaybackScope extends StatelessWidget {
         repository: repository,
         coordinator: coordinator,
         onViewRecorded: onViewRecorded,
+        onPipControlsChanged: onPipControlsChanged,
       ),
     );
   }

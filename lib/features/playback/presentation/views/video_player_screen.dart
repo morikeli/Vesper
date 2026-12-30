@@ -6,6 +6,7 @@ import '../../domain/repositories/playback_repository.dart';
 import '../widgets/playback_scope.dart';
 import '../controllers/video_playback_coordinator.dart';
 import '../widgets/up_next_video_card.dart';
+import '../widgets/vesper_video_player.dart';
 
 class VideoPlayerScreen extends StatefulWidget {
   const VideoPlayerScreen({
@@ -28,6 +29,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   bool _showPlayer = true;
   final _coordinator = VideoPlaybackCoordinator();
   final _scroll = ScrollController();
+  PipControls? _pipControls;
 
   @override
   void initState() {
@@ -43,11 +45,23 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     super.dispose();
   }
 
+  void _handlePipControlsChanged(PipControls? controls) {
+    if (!mounted) return;
+    setState(() => _pipControls = controls);
+  }
+
   void _openNext(VideoModel video) {
     if (video.id == _current.id) return;
     _coordinator.switchPlayer(
       removePlayer: () {
-        if (mounted) setState(() => _showPlayer = false);
+        if (mounted) {
+          setState(() {
+            _showPlayer = false;
+            // clear video controls to avoid displaying stale
+            // controls for outgoing videos
+            _pipControls = null;
+          });
+        }
       },
       showPlayer: () {
         if (!mounted) return;
@@ -71,7 +85,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
           onPressed: () => Navigator.pop(context),
           icon: Icon(AppIcons.previousScreenIcon),
         ),
-        title: const Text('Video'),
+        centerTitle: true,
+        title: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12.0),
+          child: Text(_current.title, overflow: TextOverflow.ellipsis),
+        ),
+        actions: [
+          if (_pipControls?.isSupported == true) _pipButton(_pipControls!),
+        ],
       ),
       body: ListView(
         controller: _scroll,
@@ -93,6 +114,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                           _viewCount = count;
                         });
                       },
+                      onPipControlsChanged: _handlePipControlsChanged,
                     )
                   : const SizedBox.expand(),
             ),
@@ -127,6 +149,18 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _pipButton(PipControls controls) {
+    return IconButton(
+      tooltip: 'Picture-in-Picture',
+      onPressed: controls.isEntering || controls.isActive
+          ? null
+          : () async {
+              await controls.onPressed();
+            },
+      icon: Icon(AppIcons.pictureInPictureModeIcon),
     );
   }
 }

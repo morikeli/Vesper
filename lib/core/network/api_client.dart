@@ -10,7 +10,7 @@ class ApiClient {
 
   final Dio dio;
 
-  static Future<ApiClient> create({required TokenStorage tokenStorgae}) async {
+  static Future<ApiClient> create({required TokenStorage tokenStorage}) async {
     final baseUrl = dotenv.env["API_BASE_URL"];
 
     if (baseUrl == null || baseUrl.trim().isEmpty) {
@@ -44,7 +44,7 @@ class ApiClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final token = await tokenStorgae.getAccessToken();
+          final token = await tokenStorage.getAccessToken();
 
           if (token != null && token.isNotEmpty) {
             options.headers["Authorization"] = "Bearer $token";

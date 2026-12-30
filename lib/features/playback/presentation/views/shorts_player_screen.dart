@@ -6,6 +6,7 @@ import '../../domain/repositories/playback_repository.dart';
 import '../controllers/video_playback_coordinator.dart';
 import '../physics/shorts_scroll_physics.dart';
 import '../widgets/playback_scope.dart';
+import '../widgets/vesper_video_player.dart';
 
 /// [videos] must contain shorts only. The initial index is relative to that list.
 class ShortsPlayerScreen extends StatefulWidget {
@@ -26,6 +27,8 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   late final PageController _pages;
   late int _active;
   final _coordinator = VideoPlaybackCoordinator();
+  PipControls? _pipControls;
+
   @override
   void initState() {
     super.initState();
@@ -40,6 +43,14 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
     _coordinator.dispose();
     _pages.dispose();
     super.dispose();
+  }
+
+  void _handlePipControlsChanged(PipControls? controls) {
+    if (!mounted) return;
+
+    setState(() {
+      _pipControls = controls;
+    });
   }
 
   Future<void> _move(int direction) async {
@@ -76,7 +87,12 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
               controller: _pages,
               scrollDirection: Axis.vertical,
               itemCount: widget.videos.length,
-              onPageChanged: (i) => setState(() => _active = i),
+              onPageChanged: (index) {
+                setState(() {
+                  _active = index;
+                  _pipControls = null;
+                });
+              },
               pageSnapping: false, // disable to use own snapping behaviour
               physics: ShortsScrollPhysics(),
               itemBuilder: (context, index) {
@@ -91,6 +107,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                         repository: widget.repository,
                         coordinator: _coordinator,
                         isShort: true,
+                        onPipControlsChanged: _handlePipControlsChanged,
                       ),
 
                     Positioned(
@@ -259,6 +276,10 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                 ),
                                 _action(AppIcons.saveIcon, 'Save'),
                                 _action(AppIcons.shareIcon, 'Share'),
+
+                                // Picture-in-Picture
+                                if (_pipControls?.isSupported == true)
+                                  _pipAction(_pipControls!),
                               ],
                             ),
                           ],
@@ -305,6 +326,31 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
             count,
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
+      ],
+    ),
+  );
+
+  Widget _pipAction(PipControls controls) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Picture-in-picture',
+          onPressed: controls.isEntering || controls.isActive
+              ? null
+              : () async {
+                  await controls.onPressed();
+                },
+          icon: Icon(AppIcons.pictureInPictureModeIcon),
+          color: AppColors.darkOnSurface,
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.darkSurface,
+            shape: const CircleBorder(),
+            side: const BorderSide(color: AppColors.darkOutlineVariant),
+          ),
+        ),
+        const Text('PiP', style: TextStyle(color: Colors.white, fontSize: 12)),
       ],
     ),
   );
