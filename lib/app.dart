@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:vesper/features/auth/presentation/views/auth_gate.dart';
-import 'package:vesper/features/home/domain/repositories/home_repository.dart';
-import 'package:vesper/features/home/presentation/bloc/home_bloc.dart';
-import 'package:vesper/features/home/presentation/bloc/home_event.dart';
-import 'package:vesper/features/home/presentation/views/home_screen.dart';
-import 'package:vesper/features/playback/domain/repositories/playback_repository.dart';
 
 import 'core/routes/app_routes.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
+import 'features/auth/presentation/views/auth_gate.dart';
 import 'features/auth/presentation/views/login_screen.dart';
 import 'features/auth/presentation/views/signup_screen.dart';
 import 'features/auth/presentation/views/verify_otp_screen.dart';
+import 'features/home/domain/repositories/home_repository.dart';
+import 'features/home/presentation/bloc/home_bloc.dart';
+import 'features/home/presentation/bloc/home_event.dart';
+import 'features/home/presentation/views/home_screen.dart';
+import 'features/playback/domain/repositories/playback_repository.dart';
 import 'features/upload/domain/repositories/upload_repository.dart';
 import 'features/upload/presentation/bloc/upload_bloc.dart';
 import 'features/upload/presentation/views/upload_video_screen.dart';
