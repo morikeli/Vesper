@@ -54,7 +54,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     if (video.id == _current.id) return;
     _coordinator.switchPlayer(
       removePlayer: () {
-        if (mounted) setState(() => _showPlayer = false);
+        if (mounted) {
+          setState(() {
+            _showPlayer = false;
+            // clear video controls to avoid displaying stale
+            // controls for outgoing videos
+            _pipControls = null;
+          });
+        }
       },
       showPlayer: () {
         if (!mounted) return;
