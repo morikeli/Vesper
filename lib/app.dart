@@ -72,6 +72,7 @@ class VesperApp extends StatelessWidget {
         },
 
         onGenerateRoute: (settings) {
+          // verify OTP
           if (settings.name == AppRoutes.verifyOtp) {
             final email = settings.arguments as String;
 
@@ -103,6 +104,7 @@ class VesperApp extends StatelessWidget {
             );
           }
 
+          // homescreen
           if (settings.name == AppRoutes.home) {
             final authState = authBloc.state;
 
