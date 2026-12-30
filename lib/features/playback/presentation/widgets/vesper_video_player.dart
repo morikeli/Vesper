@@ -67,6 +67,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   bool _pipSupported = false;
   bool _pipActive = false;
   bool _enteringPip = false;
+  Timer? _backgroundPauseTimer;
 
   Duration _seekOffset = Duration.zero;
   bool _seekForward = false;
@@ -285,6 +286,8 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 
     // Track entering PiP.
     if (type == BetterPlayerEventType.pipStart) {
+      _backgroundPauseTimer?.cancel();
+      _backgroundPauseTimer = null;
       setState(() {
         _pipActive = true;
         _enteringPip = false;
@@ -352,6 +355,11 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _backgroundPauseTimer?.cancel();
+      _backgroundPauseTimer = null;
+      return;
+    }
     if (!_controllerCreated) return;
     // Do not pause while entering or using PiP.
     if (_pipActive || _enteringPip) return;
@@ -366,6 +374,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _backgroundPauseTimer?.cancel();
     widget.coordinator.detach(_controller);
     unawaited(WakelockPlus.disable());
     _controller.dispose(forceDispose: true);
