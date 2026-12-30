@@ -1,3 +1,5 @@
+import '../../../../core/utils/jwt_utils.dart';
+
 class AuthResponse {
   const AuthResponse({
     required this.accessToken,
@@ -16,6 +18,8 @@ class AuthResponse {
   final int expiresIn;
   final bool isAuthenticated;
   final bool isVerified;
+
+  String? get userId => JwtUtils.getSubject(accessToken);
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) {
     return AuthResponse(

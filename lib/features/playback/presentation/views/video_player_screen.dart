@@ -79,6 +79,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final videoId = _current.id;
+    final viewsText = (_current.formattedViews == '1') ? 'view' : 'views';
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -126,7 +128,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               children: [
                 Text(_current.title, style: text.titleLarge),
                 const SizedBox(height: AppSpacing.sm),
-                Text('$_viewCount views', style: text.bodySmall),
+                Text('$_viewCount $viewsText', style: text.bodySmall),
                 const SizedBox(height: AppSpacing.lg),
                 Text(_current.creatorName, style: text.titleMedium),
                 if (_current.description != null &&
