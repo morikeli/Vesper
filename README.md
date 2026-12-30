@@ -1,5 +1,8 @@
 # Vesper
 
+<img width="1280" height="640" alt="Vesper-GitHub-Social-Template" src="https://github.com/user-attachments/assets/41f5dfcb-d5d1-4b61-8d48-5fb46d56ac63" />
+
+
 ## Overview
 
 Vesper is a cross-platform video streaming mobile application built with Flutter. It connects to the Vesper API to provide account authentication, a personalized video feed, short-form video playback, long-form video playback, categories, and continuous feed pagination.
