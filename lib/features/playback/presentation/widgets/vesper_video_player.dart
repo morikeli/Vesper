@@ -415,6 +415,12 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
         ),
       );
     }
+
+    // Long-form videos use Better Player's native controls.
+    if (!widget.isShort) {
+      return BetterPlayer(key: _playerKey, controller: _controller);
+    }
+
     // Shorts use custom playback controls.
     return Stack(
       fit: StackFit.expand,
