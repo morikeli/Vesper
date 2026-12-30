@@ -11,6 +11,9 @@ import 'core/routes/app_routes.dart';
 import 'features/auth/presentation/views/login_screen.dart';
 import 'features/auth/presentation/views/signup_screen.dart';
 import 'features/auth/presentation/views/verify_otp_screen.dart';
+import 'features/upload/domain/repositories/upload_repository.dart';
+import 'features/upload/presentation/bloc/upload_bloc.dart';
+import 'features/upload/presentation/views/upload_video_screen.dart';
 import 'shared/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 
@@ -20,11 +23,13 @@ class VesperApp extends StatelessWidget {
     required this.authBloc,
     required this.homeRepository,
     required this.videoPlaybackRepository,
+    required this.createUploadRepository,
   });
 
   final AuthBloc authBloc;
   final HomeRepository homeRepository;
   final PlaybackRepository videoPlaybackRepository;
+  final UploadRepository Function(String userId) createUploadRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +109,25 @@ class VesperApp extends StatelessWidget {
                 create: (_) =>
                     HomeBloc(homeRepository: homeRepository)
                       ..add(FeedIsLoading()),
-                child: HomeScreen(videoPlaybackRepo: videoPlaybackRepository),
+                child: HomeScreen(
+                  videoPlaybackRepo: videoPlaybackRepository,
+                  userId: userId,
+                ),
+              ),
+            );
+          }
+
+          // upload screen
+          if (settings.name == AppRoutes.uploadVideo) {
+            final userId = settings.arguments as String;
+
+            return MaterialPageRoute<bool>(
+              settings: settings,
+              builder: (context) => BlocProvider<UploadBloc>(
+                create: (_) => UploadBloc(
+                  uploadRepository: createUploadRepository(userId),
+                ),
+                child: const UploadVideoScreen(),
               ),
             );
           }
