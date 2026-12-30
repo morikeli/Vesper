@@ -8,6 +8,7 @@ import 'package:vesper/features/home/presentation/views/home_screen.dart';
 import 'package:vesper/features/playback/domain/repositories/playback_repository.dart';
 
 import 'core/routes/app_routes.dart';
+import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/auth/presentation/views/login_screen.dart';
 import 'features/auth/presentation/views/signup_screen.dart';
 import 'features/auth/presentation/views/verify_otp_screen.dart';
@@ -103,6 +104,30 @@ class VesperApp extends StatelessWidget {
           }
 
           if (settings.name == AppRoutes.home) {
+            final authState = authBloc.state;
+
+            if (authState is! IsAuthenticated) {
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (_) => const Scaffold(
+                  body: Center(child: Text('Please sign in to continue.')),
+                ),
+              );
+            }
+
+            final userId = authState.response.userId;
+
+            if (userId == null || userId.isEmpty) {
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (_) => const Scaffold(
+                  body: Center(
+                    child: Text('Unable to identify the authenticated user.'),
+                  ),
+                ),
+              );
+            }
+
             return MaterialPageRoute(
               settings: settings,
               builder: (context) => BlocProvider(
