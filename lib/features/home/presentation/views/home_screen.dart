@@ -20,9 +20,14 @@ import '../widgets/shorts_video_card.dart';
 import '../widgets/video_feed_card.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.videoPlaybackRepo});
+  const HomeScreen({
+    super.key,
+    required this.videoPlaybackRepo,
+    required this.userId,
+  });
 
   final PlaybackRepository videoPlaybackRepo;
+  final String userId;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
