@@ -45,6 +45,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     super.dispose();
   }
 
+  void _handlePipControlsChanged(PipControls? controls) {
+    if (!mounted) return;
+    setState(() => _pipControls = controls);
+  }
+
   void _openNext(VideoModel video) {
     if (video.id == _current.id) return;
     _coordinator.switchPlayer(
