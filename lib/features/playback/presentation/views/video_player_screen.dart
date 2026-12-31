@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:vesper/core/constants/app_icons.dart';
-import 'package:vesper/features/home/data/models/video_model.dart';
-import 'package:vesper/shared/theme/app_spacing.dart';
+
+import '../../../../core/constants/app_icons.dart';
+import '../../../../shared/theme/app_radius.dart';
+import '../../../../shared/theme/app_spacing.dart';
+import '../../../home/data/models/video_model.dart';
+import '../../../home/presentation/widgets/home_section_header.dart';
+import '../../../../shared/theme/app_typography.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../widgets/playback_scope.dart';
 import '../controllers/video_playback_coordinator.dart';
