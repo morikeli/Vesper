@@ -21,7 +21,7 @@ class HomeHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pageMargin,
+        horizontal: AppSpacing.pageMarginSm,
         vertical: AppSpacing.sm,
       ),
       child: Row(

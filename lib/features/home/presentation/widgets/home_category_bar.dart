@@ -38,7 +38,7 @@ class HomeCategoryBar extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageMarginSm),
       child: Row(
         children: categories.map((category) {
           final isSelected = selected == category.label;

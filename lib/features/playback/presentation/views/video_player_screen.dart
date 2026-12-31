@@ -122,7 +122,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.pageMargin),
+            padding: const EdgeInsets.all(AppSpacing.pageMarginSm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -141,7 +141,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
           ),
           if (widget.upNext.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.pageMargin),
+              padding: const EdgeInsets.all(AppSpacing.pageMarginSm),
               child: Text('Up next', style: text.titleLarge),
             ),
             for (final item in widget.upNext.where(

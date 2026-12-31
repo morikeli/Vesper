@@ -114,7 +114,7 @@ class _UploadVideoScreenState extends State<UploadVideoScreen> {
 
               actions: [
                 Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.pageMargin),
+                  padding: const EdgeInsets.only(right: AppSpacing.pageMarginSm),
                   child: Center(
                     child: Text(
                       state.status == UploadStatus.draftSaved
@@ -136,7 +136,7 @@ class _UploadVideoScreenState extends State<UploadVideoScreen> {
                 absorbing: isBusy,
 
                 child: ListView(
-                  padding: const EdgeInsets.all(AppSpacing.pageMargin),
+                  padding: const EdgeInsets.all(AppSpacing.pageMarginMd),
 
                   children: [
                     VideoFormatSelector(
