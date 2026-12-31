@@ -110,4 +110,14 @@ class VideoModel {
     final years = difference.inDays ~/ 365;
     return '$years ${years == 1 ? 'year' : 'years'} ago';
   }
+
+  String get formattedMetadata {
+    final views =
+        '$formattedViews '
+        '${viewCount == 1 ? 'view' : 'views'}';
+
+    final time = formattedTimeAgo;
+
+    return time.isEmpty ? views : '$views · $time';
+  }
 }
