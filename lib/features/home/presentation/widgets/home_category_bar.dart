@@ -35,32 +35,68 @@ class HomeCategoryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageMarginSm),
-      child: Row(
-        children: categories.map((category) {
-          final isSelected = selected == category.label;
-          final contentColor = isSelected ? colors.onPrimary : colors.onSurface;
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: colors.primary.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: colors.outlineVariant),
+        ),
+        child: Row(
+          children: categories.map((category) {
+            final isSelected = selected == category.label;
+            final contentColor = isSelected ? colors.primary : colors.onSurface;
 
-          return Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: ChoiceChip(
-              avatar: Icon(
-                isSelected ? category.selectedIcon : category.icon,
-                size: 18,
-                color: contentColor,
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Material(
+                  color: isSelected ? colors.surface : Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                    side: BorderSide(
+                      color: isSelected
+                          ? colors.outlineVariant
+                          : Colors.transparent,
+                    ),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: () => onSelected(category.label),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isSelected ? category.selectedIcon : category.icon,
+                            size: 16,
+                            color: contentColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              category.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: contentColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              label: Text(category.label),
-              selected: isSelected,
-              selectedColor: colors.primary,
-              showCheckmark: false,
-              backgroundColor: colors.surfaceContainerHigh,
-              labelStyle: TextStyle(color: contentColor),
-              onSelected: (_) => onSelected(category.label),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
