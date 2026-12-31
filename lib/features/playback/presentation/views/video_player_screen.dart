@@ -79,6 +79,18 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     );
   }
 
+  String get _formattedViews {
+    if (_viewCount >= 1_000_000) {
+      return '${(_viewCount / 1_000_000).toStringAsFixed(1)}M';
+    }
+
+    if (_viewCount >= 1_000) {
+      return '${(_viewCount / 1_000).toStringAsFixed(1)}K';
+    }
+
+    return '$_viewCount';
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
