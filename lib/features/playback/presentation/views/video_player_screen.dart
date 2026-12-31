@@ -93,7 +93,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     final videoId = _current.id;
 
     final viewsText = _viewCount == 1 ? 'view' : 'views';
