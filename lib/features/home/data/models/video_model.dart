@@ -72,4 +72,42 @@ class VideoModel {
 
     return "$viewCount";
   }
+
+  String get formattedTimeAgo {
+    if (createdAt == null) return '';
+
+    final difference = DateTime.now().difference(createdAt!.toLocal());
+
+    if (difference.isNegative || difference.inMinutes < 1) {
+      return 'Just now';
+    }
+
+    if (difference.inMinutes < 60) {
+      final minutes = difference.inMinutes;
+      return '$minutes ${minutes == 1 ? 'minute' : 'minutes'} ago';
+    }
+
+    if (difference.inHours < 24) {
+      final hours = difference.inHours;
+      return '$hours ${hours == 1 ? 'hour' : 'hours'} ago';
+    }
+
+    if (difference.inDays < 7) {
+      final days = difference.inDays;
+      return '$days ${days == 1 ? 'day' : 'days'} ago';
+    }
+
+    if (difference.inDays < 30) {
+      final weeks = difference.inDays ~/ 7;
+      return '$weeks ${weeks == 1 ? 'week' : 'weeks'} ago';
+    }
+
+    if (difference.inDays < 365) {
+      final months = difference.inDays ~/ 30;
+      return '$months ${months == 1 ? 'month' : 'months'} ago';
+    }
+
+    final years = difference.inDays ~/ 365;
+    return '$years ${years == 1 ? 'year' : 'years'} ago';
+  }
 }
