@@ -106,7 +106,8 @@ abstract final class AppIcons {
   static const IconData playPreviousShortIcon = CupertinoIcons.chevron_up;
   static const IconData playNextShortIcon = CupertinoIcons.chevron_down;
   static const IconData playPreviousVideoIcon = CupertinoIcons.backward_end;
-  static const IconData playPreviousVideoIconFill = CupertinoIcons.backward_end_fill;
+  static const IconData playPreviousVideoIconFill =
+      CupertinoIcons.backward_end_fill;
   static const IconData playNextVideoIcon = CupertinoIcons.forward_end;
   static const IconData playNextVideoIconFill = CupertinoIcons.forward_end_fill;
   static const IconData queueVideoIcon =
