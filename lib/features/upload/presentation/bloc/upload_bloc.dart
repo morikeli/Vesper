@@ -10,9 +10,8 @@ import 'upload_event.dart';
 import 'upload_state.dart';
 
 class UploadBloc extends Bloc<UploadEvent, UploadState> {
-  UploadBloc({required UploadRepository uploadRepository})
-    : _uploadRepository = uploadRepository,
-      super(const UploadState()) {
+  UploadBloc({required this._uploadRepository})
+    : super(const UploadState()) {
     on<UploadVideoSelected>(_onVideoSelected);
     on<UploadVideoRemoved>(_onVideoRemoved);
 

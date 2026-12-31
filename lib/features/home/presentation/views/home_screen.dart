@@ -246,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   horizontal: AppSpacing.pageMarginSm,
                 ),
                 itemCount: shorts.length,
-                separatorBuilder: (_, __) =>
+                separatorBuilder: (_, _) =>
                     const SizedBox(width: AppSpacing.md),
                 itemBuilder: (context, index) {
                   final video = shorts[index];

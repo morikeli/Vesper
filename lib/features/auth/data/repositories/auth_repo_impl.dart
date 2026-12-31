@@ -5,10 +5,9 @@ import '../models/auth_response.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
-    required AuthRemoteDataSource remoteDataSource,
+    required this._remoteDataSource,
     required TokenStorage tokenStorage,
-  }) : _remoteDataSource = remoteDataSource,
-       _tokenStorage = tokenStorage;
+  }) : _tokenStorage = tokenStorage;
 
   final AuthRemoteDataSource _remoteDataSource;
   final TokenStorage _tokenStorage;
