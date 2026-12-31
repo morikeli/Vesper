@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_typography.dart';
+
 class HomeSectionHeader extends StatelessWidget {
   const HomeSectionHeader({super.key, required this.title, this.onSeeAll});
 
@@ -8,19 +10,36 @@ class HomeSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final isShorts = title == 'Shorts';
 
     return Row(
       children: [
+        if (isShorts) ...[
+          Icon(Icons.bolt, size: 22, color: colors.secondary),
+          const SizedBox(width: 4),
+        ],
         Expanded(
           child: Text(
             title,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
+            style: TextStyle(
+              fontFamily: AppTypography.displayFont,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: colors.onSurface,
             ),
           ),
         ),
-        if (onSeeAll != null)
+        if (isShorts)
+          Text(
+            'Quick reels',
+            style: TextStyle(
+              color: colors.primary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          )
+        else if (onSeeAll != null)
           TextButton(onPressed: onSeeAll, child: const Text('See all')),
       ],
     );
