@@ -12,6 +12,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_radius.dart';
+import '../../../../shared/theme/app_spacing.dart';
 import '../controllers/video_playback_coordinator.dart';
 
 // Expose only the information and action the parent needs.
@@ -407,7 +408,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
     if (_failed) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: AppButton(
             label: 'Retry playback',
             isExpanded: false,
@@ -462,7 +463,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
           IgnorePointer(
             child: Center(
               child: Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: const BoxDecoration(
                   color: AppColors.darkSurface,
                   shape: BoxShape.circle,
@@ -480,14 +481,14 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
                   ? Alignment.centerRight
                   : Alignment.centerLeft,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.darkSurface,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     child: Text(
                       _seekForward ? '+10s »' : '« -10s',
                       style: const TextStyle(

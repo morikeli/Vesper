@@ -39,8 +39,8 @@ class VideoVisibilitySelector extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.regular),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 12,
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.md,
                     ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerLowest,
@@ -61,7 +61,7 @@ class VideoVisibilitySelector extends StatelessWidget {
                           size: 18,
                           color: isSelected ? colors.primary : colors.outline,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
                             _label(visibility),

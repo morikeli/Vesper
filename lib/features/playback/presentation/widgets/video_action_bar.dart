@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_radius.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 class VideoActionBar extends StatelessWidget {
   const VideoActionBar({
@@ -36,7 +37,7 @@ class VideoActionBar extends StatelessWidget {
             onPressed: onLike,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _ActionButton(
             icon: isSaved ? AppIcons.saveIcon : AppIcons.saveIcon,
@@ -45,7 +46,7 @@ class VideoActionBar extends StatelessWidget {
             onPressed: onSave,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _ActionButton(
             icon: AppIcons.shareIcon,
@@ -53,7 +54,7 @@ class VideoActionBar extends StatelessWidget {
             onPressed: onShare,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _ActionButton(
             icon: Icons.playlist_add,
@@ -95,12 +96,15 @@ class _ActionButton extends StatelessWidget {
         onTap: onPressed,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.xs,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 16, color: color),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: Text(
                   label,

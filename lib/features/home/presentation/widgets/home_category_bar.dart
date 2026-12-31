@@ -39,7 +39,7 @@ class HomeCategoryBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageMarginSm),
       child: Container(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(AppSpacing.xs),
         decoration: BoxDecoration(
           color: colors.primary.withValues(alpha: 0.07),
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -52,7 +52,7 @@ class HomeCategoryBar extends StatelessWidget {
 
             return Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 child: Material(
                   color: isSelected ? colors.surface : Colors.transparent,
                   shape: RoundedRectangleBorder(
@@ -67,7 +67,9 @@ class HomeCategoryBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.regular),
                     onTap: () => onSelected(category.label),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -76,7 +78,7 @@ class HomeCategoryBar extends StatelessWidget {
                             size: 16,
                             color: contentColor,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.sm),
                           Flexible(
                             child: Text(
                               category.label,

@@ -3,6 +3,7 @@ import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_colors.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_radius.dart';
+import '../../../../shared/theme/app_spacing.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../controllers/video_playback_coordinator.dart';
 import '../physics/shorts_scroll_physics.dart';
@@ -118,7 +119,12 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                       child: SafeArea(
                         bottom: false,
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.sm,
+                            AppSpacing.sm,
+                            AppSpacing.lg,
+                            AppSpacing.sm,
+                          ),
                           child: Row(
                             children: [
                               IconButton(
@@ -130,10 +136,10 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                   color: Colors.white,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppSpacing.sm),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
+                                  horizontal: AppSpacing.md,
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
@@ -156,7 +162,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                 'Previous short',
                                 index > 0 ? () => _move(-1) : null,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppSpacing.sm),
                               _arrow(
                                 AppIcons.playNextShortIcon,
                                 'Next short',
@@ -181,7 +187,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                           children: [
                             Expanded(
                               child: Container(
-                                padding: const EdgeInsets.all(12),
+                                padding: const EdgeInsets.all(AppSpacing.md),
                                 decoration: BoxDecoration(
                                   color: AppColors.darkContainerSurface,
                                   borderRadius: BorderRadius.circular(
@@ -208,7 +214,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
+                                        const SizedBox(width: AppSpacing.sm),
                                         Expanded(
                                           child: Text(
                                             video.creatorName,
@@ -230,14 +236,14 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                             ),
                                             minimumSize: const Size(0, 30),
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
+                                              horizontal: AppSpacing.md,
                                             ),
                                           ),
                                           child: const Text('Follow'),
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: AppSpacing.sm),
                                     Text(
                                       video.title,
                                       maxLines: 3,
@@ -250,7 +256,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                     ),
                                     if (video.description?.isNotEmpty ??
                                         false) ...[
-                                      const SizedBox(height: 4),
+                                      const SizedBox(height: AppSpacing.xs),
                                       Text(
                                         video.description!,
                                         maxLines: 3,
@@ -265,7 +271,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.md),
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -311,7 +317,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
       );
 
   Widget _action(IconData icon, String label, {String? count}) => Padding(
-    padding: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -336,7 +342,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   );
 
   Widget _pipAction(PipControls controls) => Padding(
-    padding: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

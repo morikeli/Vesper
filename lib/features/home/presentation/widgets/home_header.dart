@@ -20,7 +20,10 @@ class HomeHeader extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         children: [
           Container(
@@ -49,7 +52,7 @@ class HomeHeader extends StatelessWidget {
             tooltip: 'Search',
             onPressed: onSearch,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           _HeaderButton(
             icon: AppIcons.notificationsIcon,
             tooltip: 'Notifications',

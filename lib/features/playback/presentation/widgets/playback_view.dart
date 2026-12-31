@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vesper/shared/widgets/app_button.dart';
 import 'package:vesper/shared/widgets/loading/app_skeletonizer.dart';
+import 'package:vesper/shared/theme/app_spacing.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../bloc/playback_bloc.dart';
 import '../controllers/video_playback_coordinator.dart';
@@ -64,7 +65,7 @@ class PlaybackView extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 AppButton(label: 'Retry', isExpanded: false, onPressed: retry),
               ],
             ),

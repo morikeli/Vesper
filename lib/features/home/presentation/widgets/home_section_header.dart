@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/theme/app_typography.dart';
 
 class HomeSectionHeader extends StatelessWidget {
@@ -17,7 +18,7 @@ class HomeSectionHeader extends StatelessWidget {
       children: [
         if (isShorts) ...[
           Icon(Icons.bolt, size: 22, color: colors.secondary),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
         ],
         Expanded(
           child: Text(

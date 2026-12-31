@@ -26,7 +26,7 @@ class VideoFormatSelector extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
 
         Container(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(AppSpacing.xs),
           decoration: BoxDecoration(
             color: colors.surfaceContainer,
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -80,7 +80,10 @@ class _FormatOption extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.regular),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xs,
+              vertical: AppSpacing.sm,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.regular),
               border: Border.all(
@@ -96,7 +99,7 @@ class _FormatOption extends StatelessWidget {
                   color: selected ? colors.primary : colors.onSurfaceVariant,
                 ),
 
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
 
                 Flexible(
                   child: Text(
