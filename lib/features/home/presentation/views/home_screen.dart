@@ -142,10 +142,10 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 HomeHeader(
                   onSearch: () {
-                    // Implement search when supported by the API.
+                    // TODO: Implement search when supported by the API.
                   },
                   onNotifications: () {
-                    // Implement notifications screen.
+                    // TODO: Implement the notifications screen.
                   },
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -231,6 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
+          // Existing shorts section — unchanged.
           if (showShorts && shorts.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.section),
             const Padding(
