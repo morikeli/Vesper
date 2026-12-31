@@ -17,6 +17,7 @@ import '../widgets/home_category_bar.dart';
 import '../widgets/home_header.dart';
 import '../widgets/home_screen_skeleton.dart';
 import '../widgets/home_section_header.dart';
+import '../widgets/shorts_grid.dart';
 import '../widgets/shorts_video_card.dart';
 import '../widgets/video_feed_card.dart';
 
@@ -47,9 +48,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 300) {
-      context.read<HomeBloc>().add(const HomeNextPageRequested());
+    if (!_scrollController.hasClients) return;
+
+    final bloc = context.read<HomeBloc>();
+    final state = bloc.state;
+
+    // The Shorts grid manages its own pagination.
+    if (state.category == 'Shorts') return;
+
+    if (state.loadingMore || !state.hasNext) return;
+
+    if (_scrollController.position.extentAfter <= 300) {
+      bloc.add(const HomeNextPageRequested());
     }
   }
 
@@ -78,17 +88,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       );
-    } else {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => VideoPlayerScreen(
-            video: video,
-            upNext: state.longVideos,
-            repository: widget.videoPlaybackRepo,
-          ),
-        ),
-      );
+
+      return;
     }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VideoPlayerScreen(
+          video: video,
+          upNext: state.longVideos,
+          repository: widget.videoPlaybackRepo,
+        ),
+      ),
+    );
   }
 
   Future<void> _openUploadScreen() async {
@@ -128,6 +140,33 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _refreshFeed() async {
+    final bloc = context.read<HomeBloc>();
+
+    final completed = bloc.stream.firstWhere(
+      (state) =>
+          state.status == HomeStatus.success ||
+          state.status == HomeStatus.failure,
+    );
+
+    bloc.add(const HomeRefreshed());
+
+    await completed;
+  }
+
+  void _loadMoreShorts() {
+    final bloc = context.read<HomeBloc>();
+    final state = bloc.state;
+
+    if (!state.hasNext ||
+        state.loadingMore ||
+        state.status != HomeStatus.success) {
+      return;
+    }
+
+    bloc.add(const HomeNextPageRequested());
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -148,14 +187,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     // TODO: Implement the notifications screen.
                   },
                 ),
+
                 const SizedBox(height: AppSpacing.sm),
+
                 HomeCategoryBar(
                   selected: state.category,
                   onSelected: (category) {
                     context.read<HomeBloc>().add(HomeCategoryChanged(category));
+
+                    if (_scrollController.hasClients) {
+                      _scrollController.jumpTo(0);
+                    }
                   },
                 ),
+
                 const SizedBox(height: AppSpacing.lg),
+
                 Expanded(child: _buildContent(context, state)),
               ],
             );
@@ -189,11 +236,26 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    // Shorts category and bottom navigation Shorts tab.
+    // Unlike the home section, this displays all loaded shorts.
+    if (state.category == 'Shorts') {
+      return ShortsGrid(
+        key: const ValueKey('shorts-grid'),
+        videos: state.shorts,
+        hasNext: state.hasNext,
+        loadingMore: state.loadingMore,
+        error: state.error,
+        onVideoTap: _openVideo,
+        onLoadMore: _loadMoreShorts,
+        onRefresh: _refreshFeed,
+      );
+    }
+
+    // Keep the home screen's horizontal shorts section
+    // limited to six videos.
     final shorts = state.shorts.take(6).toList();
     final longVideos = state.longVideos;
-
-    final showShorts = state.category == 'All' || state.category == 'Shorts';
-
+    final showShorts = state.category == 'All';
     final showLong = state.category == 'All' || state.category == 'Long-form';
 
     final featured = state.category == 'All' && longVideos.isNotEmpty
@@ -205,16 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
         : <VideoModel>[];
 
     return RefreshIndicator.adaptive(
-      onRefresh: () async {
-        final bloc = context.read<HomeBloc>();
-        final completed = bloc.stream.firstWhere(
-          (s) =>
-              s.status == HomeStatus.success || s.status == HomeStatus.failure,
-        );
-
-        bloc.add(const HomeRefreshed());
-        await completed;
-      },
+      onRefresh: _refreshFeed,
       child: ListView(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
@@ -231,7 +284,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-          // Existing shorts section — unchanged.
+          // Existing horizontal shorts section.
+          // Only six shorts are displayed.
           if (showShorts && shorts.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.section),
             const Padding(
