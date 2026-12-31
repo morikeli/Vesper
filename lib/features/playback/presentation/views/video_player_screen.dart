@@ -95,7 +95,17 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final videoId = _current.id;
-    final viewsText = (_current.formattedViews == '1') ? 'view' : 'views';
+
+    final viewsText = _viewCount == 1 ? 'view' : 'views';
+
+    final metadata = [
+      '$_formattedViews $viewsText',
+      if (_current.formattedTimeAgo.isNotEmpty) _current.formattedTimeAgo,
+    ].join(' · ');
+
+    final upNext = widget.upNext
+        .where((video) => !video.isShort && video.id != _current.id)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
