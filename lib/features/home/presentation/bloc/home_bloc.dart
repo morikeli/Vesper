@@ -64,17 +64,22 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       return;
     }
 
+    final nextPage = state.page + 1;
+
     emit(state.copyWith(loadingMore: true));
 
     try {
-      final result = await _repository.getVideos(
-        page: state.page + 1,
-        pageSize: 20,
+      final result = await _repository.getVideos(page: nextPage, pageSize: 20);
+
+      final existingIds = state.videos.map((video) => video.id).toSet();
+
+      final newVideos = result.videos.where(
+        (video) => existingIds.add(video.id),
       );
 
       emit(
         state.copyWith(
-          videos: [...state.videos, ...result.videos],
+          videos: [...state.videos, ...newVideos],
           page: result.page,
           hasNext: result.hasNext,
           loadingMore: false,
@@ -90,7 +95,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
+  // Don't clear pagination error when switching category
   void _onCategoryChanged(HomeCategoryChanged event, Emitter<HomeState> emit) {
-    emit(state.copyWith(category: event.category));
+    emit(state.copyWith(category: event.category, error: state.error));
   }
 }
