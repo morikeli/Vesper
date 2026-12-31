@@ -19,10 +19,10 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Padding(
+    return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pageMargin,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
       child: Row(
         children: [
@@ -41,23 +41,61 @@ class HomeHeader extends StatelessWidget {
             'Vesper',
             style: TextStyle(
               fontFamily: AppTypography.displayFont,
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-              color: colors.primary,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: colors.onSurface,
             ),
           ),
           const Spacer(),
-          IconButton(
+          _HeaderButton(
+            icon: AppIcons.searchIcon,
+            tooltip: 'Search',
             onPressed: onSearch,
-            tooltip: 'Search films and shorts',
-            icon: const Icon(AppIcons.searchIcon),
           ),
-          IconButton(
-            onPressed: onNotifications,
+          const SizedBox(width: AppSpacing.sm),
+          _HeaderButton(
+            icon: AppIcons.notificationsIcon,
             tooltip: 'Notifications',
-            icon: const Icon(AppIcons.notificationsIcon),
+            onPressed: onNotifications,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HeaderButton extends StatelessWidget {
+  const _HeaderButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: colors.outlineVariant),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: SizedBox(
+            width: 36,
+            height: 36,
+            child: Icon(icon, size: 20, color: colors.onSurface),
+          ),
+        ),
       ),
     );
   }

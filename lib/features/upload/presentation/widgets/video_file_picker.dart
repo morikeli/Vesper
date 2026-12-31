@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../bloc/upload_state.dart';
 
@@ -37,7 +38,7 @@ class UploadVideoFilePicker extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: colors.outlineVariant),
       ),
 
@@ -45,7 +46,7 @@ class UploadVideoFilePicker extends StatelessWidget {
         children: [
           InkWell(
             onTap: onPick,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.regular),
 
             child: AspectRatio(
               aspectRatio: format == VideoFormat.long ? 16 / 9 : 9 / 16,
@@ -54,7 +55,7 @@ class UploadVideoFilePicker extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
                   color: colors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.regular),
                   border: Border.all(color: colors.outline),
                 ),
 
@@ -110,7 +111,7 @@ class UploadVideoFilePicker extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.regular),
                 border: Border.all(color: colors.outlineVariant),
               ),
 

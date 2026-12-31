@@ -5,9 +5,8 @@ import 'playback_event.dart';
 import 'playback_state.dart';
 
 class PlaybackBloc extends Bloc<PlaybackEvent, PlaybackState> {
-  PlaybackBloc({required PlaybackRepository repository})
-    : _repository = repository,
-      super(const PlaybackInitial()) {
+  PlaybackBloc({required this._repository})
+    : super(const PlaybackInitial()) {
     on<PlaybackRequested>(_onRequested);
   }
   final PlaybackRepository _repository;

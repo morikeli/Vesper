@@ -6,9 +6,8 @@ import 'auth_event.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc({required AuthRepository authRepository})
-    : _authRepository = authRepository,
-      super(const AuthInitial()) {
+  AuthBloc({required this._authRepository})
+    : super(const AuthInitial()) {
     on<SessionRestoreRequested>(_onSessionRestoreRequested);
     on<LoginRequested>(_onLoginRequested);
     on<SignupRequested>(_onSignupRequested);

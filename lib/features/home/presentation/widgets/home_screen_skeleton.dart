@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_radius.dart';
+import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/widgets/loading/app_skeletonizer.dart';
 
 class HomeScreenSkeleton extends StatelessWidget {
@@ -10,19 +12,19 @@ class HomeScreenSkeleton extends StatelessWidget {
     return AppSkeletonizer(
       enabled: true,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         physics: const NeverScrollableScrollPhysics(),
         children: const [
           _FeaturedVideoSkeleton(),
-          SizedBox(height: 24),
+          SizedBox(height: AppSpacing.xl),
           _SectionHeaderSkeleton(),
-          SizedBox(height: 16),
+          SizedBox(height: AppSpacing.lg),
           _ShortsSkeleton(),
-          SizedBox(height: 24),
+          SizedBox(height: AppSpacing.xl),
           _SectionHeaderSkeleton(),
-          SizedBox(height: 16),
+          SizedBox(height: AppSpacing.lg),
           _VideoCardSkeleton(),
-          SizedBox(height: 24),
+          SizedBox(height: AppSpacing.xl),
           _VideoCardSkeleton(),
         ],
       ),
@@ -39,7 +41,7 @@ class _FeaturedVideoSkeleton extends StatelessWidget {
       height: 220,
       decoration: BoxDecoration(
         color: Colors.grey,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
     );
   }
@@ -66,11 +68,11 @@ class _ShortsSkeleton extends StatelessWidget {
           3,
           (index) => Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.grey,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
               ),
             ),
@@ -94,13 +96,13 @@ class _VideoCardSkeleton extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: Colors.grey,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Container(height: 18, width: double.infinity, color: Colors.grey),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Container(height: 14, width: 160, color: Colors.grey),
       ],
     );

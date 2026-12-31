@@ -142,10 +142,10 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 HomeHeader(
                   onSearch: () {
-                    // Implement search when supported by the API.
+                    // TODO: Implement search when supported by the API.
                   },
                   onNotifications: () {
-                    // Implement notifications screen.
+                    // TODO: Implement the notifications screen.
                   },
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -223,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (featured != null)
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pageMargin,
+                horizontal: AppSpacing.pageMarginSm,
               ),
               child: FeaturedVideoCard(
                 video: featured,
@@ -231,10 +231,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
+          // Existing shorts section — unchanged.
           if (showShorts && shorts.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.section),
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageMarginSm),
               child: HomeSectionHeader(title: 'Shorts'),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -243,10 +244,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageMargin,
+                  horizontal: AppSpacing.pageMarginSm,
                 ),
                 itemCount: shorts.length,
-                separatorBuilder: (_, __) =>
+                separatorBuilder: (_, _) =>
                     const SizedBox(width: AppSpacing.md),
                 itemBuilder: (context, index) {
                   final video = shorts[index];
@@ -263,15 +264,15 @@ class _HomeScreenState extends State<HomeScreen> {
           if (showLong && feedVideos.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.section),
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageMarginSm),
               child: HomeSectionHeader(title: 'Long-form videos'),
             ),
             const SizedBox(height: AppSpacing.lg),
             ...feedVideos.map(
               (video) => Padding(
                 padding: const EdgeInsets.only(
-                  left: AppSpacing.pageMargin,
-                  right: AppSpacing.pageMargin,
+                  left: AppSpacing.pageMarginSm,
+                  right: AppSpacing.pageMarginSm,
                   bottom: AppSpacing.section,
                 ),
                 child: VideoFeedCard(

@@ -11,9 +11,9 @@ import '../models/video_upload_response.dart';
 
 class UploadRepositoryImpl implements UploadRepository {
   UploadRepositoryImpl({
-    required UploadRemoteDataSource remoteDataSource,
+    required this._remoteDataSource,
     required this.draftKey,
-  }) : _remoteDataSource = remoteDataSource;
+  });
 
   final UploadRemoteDataSource _remoteDataSource;
   final String draftKey;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../bloc/upload_state.dart';
 
@@ -25,10 +26,10 @@ class VideoFormatSelector extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
 
         Container(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(AppSpacing.xs),
           decoration: BoxDecoration(
             color: colors.surfaceContainer,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: colors.outlineVariant),
           ),
           child: Row(
@@ -74,14 +75,17 @@ class _FormatOption extends StatelessWidget {
     return Expanded(
       child: Material(
         color: selected ? colors.surfaceContainerLowest : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.regular),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.regular),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xs,
+              vertical: AppSpacing.sm,
+            ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.regular),
               border: Border.all(
                 color: selected ? colors.outlineVariant : Colors.transparent,
               ),
@@ -95,7 +99,7 @@ class _FormatOption extends StatelessWidget {
                   color: selected ? colors.primary : colors.onSurfaceVariant,
                 ),
 
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
 
                 Flexible(
                   child: Text(

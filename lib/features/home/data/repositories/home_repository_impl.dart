@@ -3,8 +3,7 @@ import '../datasources/home_remote_datasource.dart';
 import '../models/video_pagination_model.dart';
 
 class HomeRepositoryImpl implements HomeRepository {
-  HomeRepositoryImpl({required HomeRemoteDataSource remoteDataSource})
-    : _remoteDataSource = remoteDataSource;
+  HomeRepositoryImpl({required this._remoteDataSource});
 
   final HomeRemoteDataSource _remoteDataSource;
 

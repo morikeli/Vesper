@@ -8,5 +8,8 @@ class AppSpacing {
   static const double xl = 24;
   static const double section = 32;
 
-  static const double pageMargin = 16;
+  static const double pageMarginSm = 16;
+  static const double pageMarginMd = 24;
+  static const double pageMarginLg = 32;
+  
 }
