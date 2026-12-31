@@ -87,7 +87,7 @@ abstract final class AppIcons {
   static const IconData overflowMenuIcon =
       CupertinoIcons.ellipsis_vertical_circle;
   static const IconData pictureInPictureModeIcon =
-      CupertinoIcons.viewfinder_circle;
+      CupertinoIcons.square_on_square;
   static const IconData videoPlaybackSpeedIcon = CupertinoIcons.speedometer;
   static const IconData videoQualitiesIcon = CupertinoIcons.tv;
   static const IconData videoSubtitlesIcon = CupertinoIcons.captions_bubble;
