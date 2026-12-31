@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../bloc/upload_state.dart';
 
@@ -35,7 +36,7 @@ class VideoVisibilitySelector extends StatelessWidget {
                 ),
                 child: InkWell(
                   onTap: () => onChanged(visibility),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.regular),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
@@ -43,7 +44,7 @@ class VideoVisibilitySelector extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerLowest,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppRadius.regular),
                       border: Border.all(
                         color: isSelected
                             ? colors.primary

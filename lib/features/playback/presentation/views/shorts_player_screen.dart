@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vesper/features/home/data/models/video_model.dart';
 import 'package:vesper/shared/theme/app_colors.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../shared/theme/app_radius.dart';
 import '../../domain/repositories/playback_repository.dart';
 import '../controllers/video_playback_coordinator.dart';
 import '../physics/shorts_scroll_physics.dart';
@@ -137,7 +138,9 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: AppColors.darkSecondary,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
                                 ),
                                 child: const Text(
                                   'Shorts',
@@ -181,7 +184,9 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: AppColors.darkContainerSurface,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.md,
+                                  ),
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,

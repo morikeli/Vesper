@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 
 class VideoCreatorCard extends StatelessWidget {
@@ -25,7 +26,7 @@ class VideoCreatorCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.sm),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
@@ -76,7 +77,7 @@ class VideoCreatorCard extends StatelessWidget {
               ),
               minimumSize: const Size(0, 32),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppSpacing.sm),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
             ),
             child: Text(isFollowing ? 'Following' : 'Follow'),

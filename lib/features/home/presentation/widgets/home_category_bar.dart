@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_icons.dart';
+import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 
 class HomeCategoryBar extends StatelessWidget {
@@ -41,7 +42,7 @@ class HomeCategoryBar extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: colors.primary.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: colors.outlineVariant),
         ),
         child: Row(
@@ -55,7 +56,7 @@ class HomeCategoryBar extends StatelessWidget {
                 child: Material(
                   color: isSelected ? colors.surface : Colors.transparent,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.regular),
                     side: BorderSide(
                       color: isSelected
                           ? colors.outlineVariant
@@ -63,10 +64,10 @@ class HomeCategoryBar extends StatelessWidget {
                     ),
                   ),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.regular),
                     onTap: () => onSelected(category.label),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

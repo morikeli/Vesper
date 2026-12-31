@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../bloc/upload_state.dart';
 
@@ -28,7 +29,7 @@ class VideoFormatSelector extends StatelessWidget {
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: colors.surfaceContainer,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: colors.outlineVariant),
           ),
           child: Row(
@@ -74,14 +75,14 @@ class _FormatOption extends StatelessWidget {
     return Expanded(
       child: Material(
         color: selected ? colors.surfaceContainerLowest : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.regular),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.regular),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.regular),
               border: Border.all(
                 color: selected ? colors.outlineVariant : Colors.transparent,
               ),

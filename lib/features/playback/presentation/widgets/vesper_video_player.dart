@@ -11,6 +11,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../../core/constants/app_icons.dart';
 import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/theme/app_radius.dart';
 import '../controllers/video_playback_coordinator.dart';
 
 // Expose only the information and action the parent needs.
@@ -483,7 +484,7 @@ class _VesperVideoPlayerState extends State<VesperVideoPlayer>
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.darkSurface,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(12),

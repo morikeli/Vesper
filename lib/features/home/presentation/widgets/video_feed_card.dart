@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../data/models/video_model.dart';
 import 'video_thumbnail.dart';
@@ -20,7 +21,7 @@ class VideoFeedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final radius = BorderRadius.circular(8);
+    final radius = BorderRadius.circular(AppRadius.md);
 
     return Material(
       color: colors.surface,
@@ -51,7 +52,7 @@ class VideoFeedCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: colors.primary,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Text(
                           'Premiere',
@@ -74,7 +75,7 @@ class VideoFeedCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.black87,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Text(
                           video.formattedDuration,

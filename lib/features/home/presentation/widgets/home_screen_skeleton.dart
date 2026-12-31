@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_radius.dart';
 import '../../../../shared/widgets/loading/app_skeletonizer.dart';
 
 class HomeScreenSkeleton extends StatelessWidget {
@@ -39,7 +40,7 @@ class _FeaturedVideoSkeleton extends StatelessWidget {
       height: 220,
       decoration: BoxDecoration(
         color: Colors.grey,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
     );
   }
@@ -70,7 +71,7 @@ class _ShortsSkeleton extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.grey,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
               ),
             ),
@@ -94,7 +95,7 @@ class _VideoCardSkeleton extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: Colors.grey,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
           ),
         ),
